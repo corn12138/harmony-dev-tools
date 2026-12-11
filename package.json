@@ -742,6 +742,7 @@
     ]
   },
   "scripts": {
+    "vscode:prepublish": "pnpm run build:prod",
     "build": "esbuild src/extension.ts src/upgrade/worker.ts --bundle --outdir=dist --outbase=src --external:vscode --format=cjs --platform=node --target=es2022 --sourcemap",
     "build:prod": "pnpm build --minify --tree-shaking=true",
     "build:native": "node scripts/build-native.cjs",
