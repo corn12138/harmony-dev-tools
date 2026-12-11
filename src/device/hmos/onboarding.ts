@@ -8,12 +8,16 @@ import { getPreferredWorkspaceFolder } from '../../utils/workspace';
 import { CONFIG_FILES } from '../../utils/constants';
 import { HmMcpClient, resolveHmMcpPath } from './mcpClient';
 import {
-  HUAWEI_DOWNLOAD_URL, assessReadiness, decideOnConnect, hmosInstallCommand, isNetworkTarget, newlyConnected,
-  type Readiness, type ReadinessStep,
+  HUAWEI_DOWNLOAD_URL, assessReadiness, buildSetupSummary, decideOnConnect, hmosPackageFor, isNetworkTarget, newlyConnected,
+  type HmosPackage, type Readiness, type ReadinessStep,
 } from './readiness';
 import { collectDeployProblems, type DeployReportShape, type SourceProblem } from './deployDiagnostics';
 
-const DISMISSED_KEY = 'harmony.realDevice.onboardingDismissed';
+const INTRO_SHOWN_KEY = 'harmony.realDevice.introShown';
+const PREPARE_ALL = '一键准备';
+const RECHECK = '已连接，重新检测';
+const DEPLOY = '部署到真机';
+const OPEN_CHECKLIST = '逐项查看';
 const INSTALL_TERMINAL = 'HarmonyOS-use 安装';
 
 /**
@@ -48,19 +52,52 @@ export class RealDeviceOnboarding implements vscode.Disposable {
     );
   }
 
-  /** Called once after activation: nudges only when something is missing, then starts watching USB. */
+  /** Called once after activation: shows the full setup summary once per machine, then watches USB. */
   async start(): Promise<void> {
     const readiness = await this.probe();
     this.knownTargets = readiness.steps.find((s) => s.id === 'device')!.ok ? await this.targets() : [];
     this.startWatcher();
-    const toolsMissing = readiness.missing.filter((s) => s.id !== 'device');
-    if (toolsMissing.length === 0 || this.context.globalState.get(DISMISSED_KEY)) return;
-    const choice = await vscode.window.showInformationMessage(
-      `真机调试还差 ${toolsMissing.length} 步：${toolsMissing.map((s) => s.title).join('、')}`,
-      '开始准备', '不再提示',
-    );
-    if (choice === '开始准备') await this.showChecklist();
-    else if (choice === '不再提示') await this.context.globalState.update(DISMISSED_KEY, true);
+    const toolsMissing = readiness.missing.some((s) => s.id !== 'device');
+    if (!toolsMissing || this.context.globalState.get(INTRO_SHOWN_KEY)) return;
+    await this.context.globalState.update(INTRO_SHOWN_KEY, true);
+    await this.showSummary(readiness);
+  }
+
+  /**
+   * One message with everything still needed, including which platform package gets downloaded,
+   * so the user can approve the whole setup at once instead of answering a dialog per step.
+   */
+  async showSummary(known?: Readiness): Promise<void> {
+    const readiness = known ?? await this.probe();
+    const pkg = hmosPackageFor(process.platform, process.arch);
+    const { message, detail } = buildSetupSummary(readiness, pkg);
+    const missing = new Set(readiness.missing.map((s) => s.id));
+    const buttons: string[] = [];
+    if (missing.has('hdc') || missing.has('hmos')) buttons.push(PREPARE_ALL);
+    else if (missing.has('device')) buttons.push(RECHECK);
+    else buttons.push(DEPLOY);
+    buttons.push(OPEN_CHECKLIST);
+    const choice = await vscode.window.showInformationMessage(message, { modal: true, detail }, ...buttons);
+    if (choice === PREPARE_ALL) {
+      if (missing.has('hmos')) this.runInstaller(pkg);
+      if (missing.has('hdc')) await vscode.env.openExternal(vscode.Uri.parse(HUAWEI_DOWNLOAD_URL));
+    } else if (choice === RECHECK) {
+      await this.showSummary();
+    } else if (choice === DEPLOY) {
+      await this.deploy();
+    } else if (choice === OPEN_CHECKLIST) {
+      await this.showChecklist();
+    }
+  }
+
+  private runInstaller(pkg: HmosPackage): void {
+    const terminal = vscode.window.createTerminal({
+      name: INSTALL_TERMINAL,
+      ...(process.platform === 'win32' ? { shellPath: 'powershell.exe' } : {}),
+    });
+    terminal.show();
+    // Exit afterwards so onDidCloseTerminal tells us the install finished.
+    terminal.sendText(`${pkg.installCommand}; exit`);
   }
 
   async probe(): Promise<Readiness> {
@@ -98,7 +135,7 @@ export class RealDeviceOnboarding implements vscode.Disposable {
   private async fix(step: ReadinessStep): Promise<void> {
     if (step.id === 'hdc') {
       const choice = await vscode.window.showInformationMessage(
-        'hdc 随 DevEco Studio 或 Command Line Tools 一起安装。装好后回来重新检测。',
+        `请下载「${hmosPackageFor(process.platform, process.arch).hdcPackage}」，hdc 随附其中。装好后回来重新检测。`,
         '打开华为下载中心', '手动指定 hdc 路径', '重新检测',
       );
       if (choice === '打开华为下载中心') await vscode.env.openExternal(vscode.Uri.parse(HUAWEI_DOWNLOAD_URL));
@@ -107,18 +144,14 @@ export class RealDeviceOnboarding implements vscode.Disposable {
       return;
     }
     if (step.id === 'hmos') {
+      const pkg = hmosPackageFor(process.platform, process.arch);
+      const what = pkg.asset ? `${pkg.platformLabel}版（${pkg.asset}）` : `${pkg.platformLabel}源码编译版`;
       const choice = await vscode.window.showInformationMessage(
-        '将在终端下载并安装 HarmonyOS-use 的 hmos 与 hm-mcp（GitHub 预编译包，不修改 AI 客户端配置）。',
+        `将在终端安装 HarmonyOS-use ${what} 到 ${pkg.installDir}，不修改 AI 客户端配置。`,
         { modal: true }, '在终端安装', '手动指定 hm-mcp 路径',
       );
       if (choice === '在终端安装') {
-        const terminal = vscode.window.createTerminal({
-          name: INSTALL_TERMINAL,
-          ...(process.platform === 'win32' ? { shellPath: 'powershell.exe' } : {}),
-        });
-        terminal.show();
-        // Exit afterwards so onDidCloseTerminal tells us the install finished.
-        terminal.sendText(`${hmosInstallCommand(process.platform)}; exit`);
+        this.runInstaller(pkg);
       } else if (choice === '手动指定 hm-mcp 路径') {
         await vscode.commands.executeCommand('workbench.action.openSettings', 'harmony.hmosMcpPath');
       }

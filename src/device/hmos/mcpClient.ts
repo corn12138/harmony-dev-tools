@@ -53,6 +53,8 @@ export function resolveHmMcpPath(configured: string | undefined, env: NodeJS.Pro
     configured?.trim() || undefined,
     path.join(os.homedir(), '.local', 'bin', exe),
     path.join(env.CARGO_HOME ?? path.join(os.homedir(), '.cargo'), 'bin', exe),
+    // install.ps1 adds this to the user PATH, which an already running VS Code does not see.
+    ...(env.LOCALAPPDATA ? [path.join(env.LOCALAPPDATA, 'HarmonyOS-use', 'current', exe)] : []),
     ...(env.PATH ?? '').split(path.delimiter).filter(Boolean).map((dir) => path.join(dir, exe)),
   ];
   return candidates.find((file) => file && fs.existsSync(file));

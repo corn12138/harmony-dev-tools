@@ -356,7 +356,7 @@ function registerRealDeviceOnboarding(context: vscode.ExtensionContext, logger: 
       await run(await get(), ...args);
     }));
   };
-  command(COMMANDS.SETUP_REAL_DEVICE, (o) => o.showChecklist());
+  command(COMMANDS.SETUP_REAL_DEVICE, (o) => o.showSummary());
   command(COMMANDS.DEPLOY_TO_REAL_DEVICE, (o, target?: string) => o.deploy(typeof target === 'string' ? target : undefined));
 
   // Probing runs hdc and may spawn hm-mcp, so the automatic check waits for workspace trust.
