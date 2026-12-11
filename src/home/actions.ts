@@ -52,6 +52,15 @@ export const HARMONY_ACTIONS: HarmonyActionDefinition[] = [
     command: COMMANDS.BUILD_HAP,
   },
   {
+    id: 'setup-real-device',
+    section: 'Device',
+    label: '准备真机调试',
+    description: 'hdc · HarmonyOS-use · USB',
+    tooltip: '检查并安装 hdc 与 HarmonyOS-use，连接手机后直接部署到真机。',
+    icon: 'plug',
+    command: COMMANDS.SETUP_REAL_DEVICE,
+  },
+  {
     id: 'select-device',
     section: 'Device',
     label: 'Select Active Device',
@@ -159,6 +168,12 @@ export const HARMONY_ACTIONS: HarmonyActionDefinition[] = [
     icon: 'book',
     command: COMMANDS.OPEN_DOCS,
   },
+  {
+    id: 'upgrade-advisor', section: 'Project', label: '查看 API 升级建议',
+    description: '手动分析 · 只读建议', tooltip: '按需查看旧 API 升级方案，不修改代码。',
+    icon: 'book', command: COMMANDS.OPEN_UPGRADE_ADVISOR,
+  },
+
 ];
 
 export function getHarmonyActionsForSection(section: HarmonyActionSection): HarmonyActionDefinition[] {

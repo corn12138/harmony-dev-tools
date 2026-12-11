@@ -74,7 +74,7 @@ describe('terminal build runner hvigor fallback', () => {
     const command = terminals[0].sentText[0].text;
     expect(command).toContain("'/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw' assembleHap --no-daemon");
     expect(command).toContain('/mock/hdc -t emulator-5554 install "$HAP_FILE"');
-    expect(command).toContain('/mock/hdc -t emulator-5554 shell aa start -a EntryAbility -b com.demo.app');
+    expect(command).toContain("/mock/hdc -t emulator-5554 shell aa start -a 'EntryAbility' -b 'com.demo.app'");
   });
 
   it('shows a preflight error and does not create a terminal when no hvigor is available', async () => {

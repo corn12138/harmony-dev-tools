@@ -7,7 +7,10 @@ import { createPublicAPI, HarmonyDevToolsAPI } from './core/api';
 import { COMMANDS, LANGUAGE_ID } from './utils/constants';
 import { registerToolPathCacheInvalidation } from './utils/config';
 import { getPreferredWorkspaceFolder } from './utils/workspace';
+import { ensureWorkspaceTrust } from './utils/workspaceTrust';
 import { initializeWifiConnectionStorage } from './device/wifiConnection';
+import { initializeAnalysisEngine, disposeAnalysisEngine } from './analysis/engine';
+import { disposeResourceIndexer } from './resource/resourceIndexer';
 
 // Module imports — only type references at top level, actual code loaded dynamically
 import { ProjectDetectorModule } from './project/projectDetector';
@@ -20,6 +23,13 @@ export function activate(context: vscode.ExtensionContext): HarmonyDevToolsAPI {
 
   // ---- Initialize microkernel ----
   context.subscriptions.push(eventBus, registry, logger);
+  const analysisEngine = initializeAnalysisEngine({
+    extensionPath: context.extensionPath,
+    canUseNative: () => vscode.workspace.isTrusted
+      && vscode.workspace.getConfiguration('harmony').get<string>('analysisEngine', 'typescript') === 'auto',
+    log: message => logger.info(message),
+  });
+  context.subscriptions.push(analysisEngine, { dispose: disposeResourceIndexer });
   context.subscriptions.push(registerToolPathCacheInvalidation());
   initializeWifiConnectionStorage(context.globalState as any);
 
@@ -48,6 +58,9 @@ export function activate(context: vscode.ExtensionContext): HarmonyDevToolsAPI {
   // ---- Layer 2: Command-triggered features — dynamic import ----
   registerLazyCommands(context);
 
+  // ---- Real-device onboarding: hdc + HarmonyOS-use + USB watch ----
+  registerRealDeviceOnboarding(context, logger);
+
   // ---- Public API ----
   const api = createPublicAPI(registry, eventBus);
   context.subscriptions.push(api);
@@ -56,8 +69,13 @@ export function activate(context: vscode.ExtensionContext): HarmonyDevToolsAPI {
 }
 
 export async function deactivate(): Promise<void> {
-  if (moduleManager) {
-    await moduleManager.deactivateAll();
+  try {
+    if (moduleManager) {
+      await moduleManager.deactivateAll();
+    }
+  } finally {
+    disposeResourceIndexer();
+    disposeAnalysisEngine();
   }
 }
 
@@ -194,8 +212,13 @@ function registerTreeViewsAndTasks(context: vscode.ExtensionContext): void {
   let deviceProviderPromise:
     | Promise<import('./device/treeView').DeviceTreeProvider>
     | undefined;
+  let trustedFeaturesRegistered = false;
 
   const ensureDeviceProvider = async () => {
+    if (!vscode.workspace.isTrusted) {
+      return undefined;
+    }
+
     if (!deviceProviderPromise) {
       deviceProviderPromise = import('./device/treeView').then(({ DeviceTreeProvider }) => {
         const deviceProvider = new DeviceTreeProvider(eventBus);
@@ -211,27 +234,45 @@ function registerTreeViewsAndTasks(context: vscode.ExtensionContext): void {
     return deviceProviderPromise;
   };
 
-  void ensureDeviceProvider();
-
   context.subscriptions.push(
     vscode.commands.registerCommand(COMMANDS.VIEW_DEVICES, async () => {
+      if (!(await ensureWorkspaceTrust(COMMANDS.VIEW_DEVICES))) {
+        return;
+      }
       const deviceProvider = await ensureDeviceProvider();
-      await deviceProvider.refresh();
+      await deviceProvider?.refresh();
     })
   );
 
-  import('./device/devices').then(({ createDeviceStatusBar }) => {
-    createDeviceStatusBar(context);
-  });
+  const registerTrustedWorkspaceFeatures = () => {
+    if (trustedFeaturesRegistered || !vscode.workspace.isTrusted) {
+      return;
+    }
+
+    trustedFeaturesRegistered = true;
+    void ensureDeviceProvider();
+
+    import('./device/devices').then(({ createDeviceStatusBar }) => {
+      createDeviceStatusBar(context);
+    });
+
+    import('./build/taskProvider').then(({ HvigorTaskProvider }) => {
+      context.subscriptions.push(
+        vscode.tasks.registerTaskProvider(HvigorTaskProvider.type, new HvigorTaskProvider())
+      );
+    });
+  };
+
+  registerTrustedWorkspaceFeatures();
+
+  context.subscriptions.push(
+    vscode.workspace.onDidGrantWorkspaceTrust(() => {
+      registerTrustedWorkspaceFeatures();
+    })
+  );
+
   import('./home/controlCenter').then(({ createControlCenterStatusBar }) => {
     createControlCenterStatusBar(context);
-  });
-
-  // Hvigor Task Provider
-  import('./build/taskProvider').then(({ HvigorTaskProvider }) => {
-    context.subscriptions.push(
-      vscode.tasks.registerTaskProvider(HvigorTaskProvider.type, new HvigorTaskProvider())
-    );
   });
 }
 
@@ -300,12 +341,41 @@ function registerDxEnhancements(context: vscode.ExtensionContext): void {
   }
 }
 
+// ---- Real-device onboarding ----
+
+function registerRealDeviceOnboarding(context: vscode.ExtensionContext, logger: Logger): void {
+  let instance: Promise<import('./device/hmos/onboarding').RealDeviceOnboarding> | undefined;
+  const get = () => (instance ??= import('./device/hmos/onboarding').then(({ RealDeviceOnboarding }) => {
+    const onboarding = new RealDeviceOnboarding(context);
+    context.subscriptions.push(onboarding);
+    return onboarding;
+  }));
+  const command = (id: string, run: (o: Awaited<ReturnType<typeof get>>, ...args: any[]) => Promise<void>) => {
+    context.subscriptions.push(vscode.commands.registerCommand(id, async (...args: any[]) => {
+      if (!(await ensureWorkspaceTrust(id))) return;
+      await run(await get(), ...args);
+    }));
+  };
+  command(COMMANDS.SETUP_REAL_DEVICE, (o) => o.showChecklist());
+  command(COMMANDS.DEPLOY_TO_REAL_DEVICE, (o, target?: string) => o.deploy(typeof target === 'string' ? target : undefined));
+
+  // Probing runs hdc and may spawn hm-mcp, so the automatic check waits for workspace trust.
+  const start = () => void get().then((o) => o.start()).catch((error) => logger.warn(`Real-device onboarding failed: ${error}`));
+  if (vscode.workspace.isTrusted) start();
+  else context.subscriptions.push(vscode.workspace.onDidGrantWorkspaceTrust(start));
+}
+
 // ---- Layer 2: Command-triggered features ----
 
 function registerLazyCommands(context: vscode.ExtensionContext): void {
   const lazyCommand = (commandId: string, handler: (...args: any[]) => Promise<unknown>) => {
     context.subscriptions.push(
-      vscode.commands.registerCommand(commandId, handler)
+      vscode.commands.registerCommand(commandId, async (...args: any[]) => {
+        if (!(await ensureWorkspaceTrust(commandId))) {
+          return undefined;
+        }
+        return handler(...args);
+      })
     );
   };
 
@@ -495,6 +565,11 @@ function registerLazyCommands(context: vscode.ExtensionContext): void {
   lazyCommand(COMMANDS.MIGRATE_BUILD_PROFILE, async (uri?: vscode.Uri) => {
     const { migrateBuildProfile } = await import('./project/buildProfileMigration');
     await migrateBuildProfile(uri);
+  });
+
+  lazyCommand(COMMANDS.OPEN_UPGRADE_ADVISOR, async () => {
+    const { openUpgradeAdvisor } = await import('./upgrade/panel');
+    openUpgradeAdvisor(context);
   });
 
   lazyCommand(COMMANDS.CHECK_API_COMPAT, async () => {

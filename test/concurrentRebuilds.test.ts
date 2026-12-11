@@ -24,7 +24,7 @@ describe('concurrent rebuild guards', () => {
     ] as any;
   });
 
-  it('keeps the newest resource index when rebuilds finish out of order', async () => {
+  it('serializes resource rebuilds and publishes only the latest requested scan', async () => {
     const vscode = await import('vscode');
     const firstElementBatch = createDeferred<any[]>();
     let elementBatchCount = 0;
@@ -64,32 +64,30 @@ describe('concurrent rebuild guards', () => {
     const first = indexer.rebuild();
     await Promise.resolve();
 
-    const second = indexer.rebuild();
-    await second;
-
-    expect(indexer.has('app.string.current_title')).toBe(true);
-    expect(indexer.has('app.string.legacy_title')).toBe(false);
+    const subsequent = Array.from({ length: 500 }, () => indexer.rebuild());
+    expect(elementBatchCount).toBe(1);
 
     firstElementBatch.resolve([
       vscode.Uri.file('/workspace/demo/entry/src/main/resources/base/element/string.json'),
     ]);
-    await first;
+    await Promise.all([first, ...subsequent]);
 
     expect(indexer.has('app.string.current_title')).toBe(true);
     expect(indexer.has('app.string.legacy_title')).toBe(false);
     expect(updateSizes).toEqual([1]);
+    expect(elementBatchCount).toBe(2);
 
     indexer.dispose();
   });
 
-  it('keeps the newest tracked project index when rebuilds finish out of order', async () => {
+  it('serializes project rebuilds and publishes only the latest requested scan', async () => {
     const vscode = await import('vscode');
     const firstArktsBatch = createDeferred<any[]>();
     let arktsBatchCount = 0;
 
     vscode.workspace.findFiles = vi.fn(async (pattern: any) => {
       const value = typeof pattern === 'string' ? pattern : pattern.pattern;
-      if (value === '**/*.ets') {
+      if (value.includes('**/*.ets')) {
         arktsBatchCount += 1;
         if (arktsBatchCount === 1) {
           return firstArktsBatch.promise;
@@ -111,17 +109,13 @@ describe('concurrent rebuild guards', () => {
     const first = tracker.rebuild();
     await Promise.resolve();
 
-    const second = tracker.rebuild();
-    await second;
-
-    expect(tracker.getIndex()?.files.map((file) => file.path)).toEqual([
-      '/workspace/demo/feature/src/main/ets/pages/NewPage.ets',
-    ]);
+    const subsequent = Array.from({ length: 500 }, () => tracker.rebuild());
+    expect(arktsBatchCount).toBe(1);
 
     firstArktsBatch.resolve([
       vscode.Uri.file('/workspace/demo/entry/src/main/ets/pages/OldPage.ets'),
     ]);
-    await first;
+    await Promise.all([first, ...subsequent]);
 
     expect(tracker.getIndex()?.files.map((file) => file.path)).toEqual([
       '/workspace/demo/feature/src/main/ets/pages/NewPage.ets',
@@ -129,6 +123,7 @@ describe('concurrent rebuild guards', () => {
     expect(emittedIndexes).toEqual([
       ['/workspace/demo/feature/src/main/ets/pages/NewPage.ets'],
     ]);
+    expect(arktsBatchCount).toBe(2);
 
     tracker.dispose();
     eventBus.dispose();

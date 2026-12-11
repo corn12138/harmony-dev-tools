@@ -1,6 +1,7 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
 import * as path from 'path';
+import { waitForDiagnostics, withArkTsDocument } from './documentFixture';
 
 const EXTENSION_ID = 'corn12138.harmony-dev-tools';
 const FIXTURE_ROOT = path.resolve(__dirname, '../../../../test/fixtures/demo-project');
@@ -74,34 +75,32 @@ suite('E2E: Concurrent Document Editing', () => {
   });
 
   test('Editing two .ets files simultaneously does not crash', async () => {
-    const file1 = fixtureUri('entry/src/main/ets/pages/Index.ets');
-    const file2 = fixtureUri('entry/src/main/ets/pages/Second.ets');
+    const code = '@Component\nstruct Example {\n  @State value: any = 1;\n  build() { Column() {} }\n}';
+    await withArkTsDocument(code, async doc1 => {
+      await withArkTsDocument(code, async doc2 => {
+        await vscode.window.showTextDocument(doc1, vscode.ViewColumn.One);
+        await vscode.window.showTextDocument(doc2, vscode.ViewColumn.Two);
+        const documents = [doc1, doc2];
+        const before = await Promise.all(documents.map(document => waitForDiagnostics(
+          document.uri, diagnostics => diagnostics.some(item => item.code === 'arkts-no-any'))));
+        const versions = documents.map(document => document.version);
+        const prefixes = ['// concurrent edit 1\n', '// concurrent edit 2\n'];
+        const edit = new vscode.WorkspaceEdit();
+        documents.forEach((document, index) => edit.insert(document.uri, new vscode.Position(0, 0), prefixes[index]));
+        assert.ok(await vscode.workspace.applyEdit(edit), 'Both documents must accept the same workspace edit');
 
-    const doc1 = await vscode.workspace.openTextDocument(file1);
-    const doc2 = await vscode.workspace.openTextDocument(file2);
-
-    const editor1 = await vscode.window.showTextDocument(doc1, vscode.ViewColumn.One);
-    const editor2 = await vscode.window.showTextDocument(doc2, vscode.ViewColumn.Two);
-
-    // Apply edits to both simultaneously
-    const edit = new vscode.WorkspaceEdit();
-    edit.insert(doc1.uri, new vscode.Position(0, 0), '// concurrent edit 1\n');
-    edit.insert(doc2.uri, new vscode.Position(0, 0), '// concurrent edit 2\n');
-    await vscode.workspace.applyEdit(edit);
-
-    await new Promise(r => setTimeout(r, 1000));
-
-    // Both files should still have diagnostics available
-    const diags1 = vscode.languages.getDiagnostics(doc1.uri);
-    const diags2 = vscode.languages.getDiagnostics(doc2.uri);
-
-    assert.ok(Array.isArray(diags1), 'File 1 diagnostics should exist');
-    assert.ok(Array.isArray(diags2), 'File 2 diagnostics should exist');
-
-    // Undo edits
-    await vscode.commands.executeCommand('undo');
-    await vscode.window.showTextDocument(doc1);
-    await vscode.commands.executeCommand('undo');
+        // A workspace edit shares an undo group across documents. Owned fixtures
+        // avoid undoing earlier tests and make each final diagnostic independently observable.
+        await Promise.all(documents.map(async (document, index) => {
+          assert.strictEqual(document.getText(), prefixes[index] + code);
+          assert.strictEqual(document.version, versions[index] + 1);
+          const originalLine = before[index].find(item => item.code === 'arkts-no-any')!.range.start.line;
+          const diagnostics = await waitForDiagnostics(document.uri, items => items.some(item =>
+            item.code === 'arkts-no-any' && item.range.start.line === originalLine + 1));
+          assert.ok(diagnostics.length > 0, `File ${index + 1} diagnostics must describe its edit`);
+        }));
+      });
+    });
   }).timeout(15000);
 
   test('Switching between tabs rapidly does not break diagnostics', async () => {

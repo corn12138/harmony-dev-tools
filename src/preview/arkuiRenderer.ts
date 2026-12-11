@@ -263,38 +263,67 @@ function buildCss(node: ArkNode): string {
   }
 
   // Mapped styles
-  if (s.width) parts.push(`width:${toCssSize(s.width)}`);
-  if (s.height) parts.push(`height:${toCssSize(s.height)}`);
-  if (s.padding) parts.push(`padding:${toCssSize(s.padding)}`);
-  if (s.margin) parts.push(`margin:${toCssSize(s.margin)}`);
-  if (s.backgroundColor) parts.push(`background-color:${s.backgroundColor}`);
-  if (s.borderRadius) parts.push(`border-radius:${toCssSize(s.borderRadius)}`);
-  if (s.fontSize) parts.push(`font-size:${toCssSize(s.fontSize)}`);
-  if (s.fontColor) parts.push(`color:${s.fontColor}`);
-  if (s.fontWeight) parts.push(`font-weight:${s.fontWeight}`);
-  if (s.opacity) parts.push(`opacity:${s.opacity}`);
-  if (s.layoutWeight) parts.push(`flex:${s.layoutWeight}`);
-  if (s.flexGrow) parts.push(`flex-grow:${s.flexGrow}`);
-  if (s.justifyContent) parts.push(`justify-content:${s.justifyContent}`);
-  if (s.alignItems) parts.push(`align-items:${s.alignItems}`);
-  if (s.alignSelf) parts.push(`align-self:${s.alignSelf}`);
+  pushCssPart(parts, 'width', toCssSize(s.width));
+  pushCssPart(parts, 'height', toCssSize(s.height));
+  pushCssPart(parts, 'padding', toCssSize(s.padding));
+  pushCssPart(parts, 'margin', toCssSize(s.margin));
+  pushCssPart(parts, 'background-color', sanitizeCssValue(s.backgroundColor));
+  pushCssPart(parts, 'border-radius', toCssSize(s.borderRadius));
+  pushCssPart(parts, 'font-size', toCssSize(s.fontSize));
+  pushCssPart(parts, 'color', sanitizeCssValue(s.fontColor));
+  pushCssPart(parts, 'font-weight', sanitizeCssValue(s.fontWeight));
+  pushCssPart(parts, 'opacity', sanitizeCssValue(s.opacity));
+  pushCssPart(parts, 'flex', sanitizeCssValue(s.layoutWeight));
+  pushCssPart(parts, 'flex-grow', sanitizeCssValue(s.flexGrow));
+  pushCssPart(parts, 'justify-content', sanitizeCssValue(s.justifyContent));
+  pushCssPart(parts, 'align-items', sanitizeCssValue(s.alignItems));
+  pushCssPart(parts, 'align-self', sanitizeCssValue(s.alignSelf));
   if (s.border) parts.push(`border:1px solid #ddd`);
   if (s.columnsTemplate) {
-    const cols = s.columnsTemplate.replace(/'/g, '').trim();
-    parts.push(`grid-template-columns:${cols}`);
+    const cols = sanitizeCssValue(s.columnsTemplate.replace(/'/g, '').trim());
+    pushCssPart(parts, 'grid-template-columns', cols);
   }
-  if (s.rowsGap) parts.push(`row-gap:${toCssSize(s.rowsGap)}`);
-  if (s.columnsGap) parts.push(`column-gap:${toCssSize(s.columnsGap)}`);
+  pushCssPart(parts, 'row-gap', toCssSize(s.rowsGap));
+  pushCssPart(parts, 'column-gap', toCssSize(s.columnsGap));
 
   return parts.join(';');
 }
 
-function toCssSize(val: string): string {
-  if (/^\d+$/.test(val)) return val + 'px';
-  if (val.endsWith('%') || val.endsWith('px') || val.endsWith('vp') || val.endsWith('fp')) {
-    return val.replace(/vp$/, 'px').replace(/fp$/, 'px');
+function pushCssPart(parts: string[], property: string, value?: string): void {
+  if (value) {
+    parts.push(`${property}:${value}`);
   }
-  return val;
+}
+
+function sanitizeCssValue(val?: string): string {
+  if (!val) {
+    return '';
+  }
+
+  const normalized = val.trim();
+  if (!normalized || /[<>"'`;{}]/.test(normalized)) {
+    return '';
+  }
+
+  const lower = normalized.toLowerCase();
+  if (lower.includes('url(') || lower.includes('expression') || lower.includes('javascript:')) {
+    return '';
+  }
+
+  return normalized;
+}
+
+function toCssSize(val?: string): string {
+  const safeValue = sanitizeCssValue(val);
+  if (!safeValue) {
+    return '';
+  }
+
+  if (/^\d+(?:\.\d+)?$/.test(safeValue)) return `${safeValue}px`;
+  if (/^\d+(?:\.\d+)?(%|px|vp|fp)$/.test(safeValue)) {
+    return safeValue.replace(/vp$/, 'px').replace(/fp$/, 'px');
+  }
+  return '';
 }
 
 // ---- Parsing helpers ----

@@ -1,26 +1,18 @@
 import * as vscode from 'vscode';
 import { HarmonyEventBus } from '../core/eventBus';
-import { CONFIG_FILES, ETS_EXTENSION } from '../utils/constants';
+import { INDEX_EXCLUDE_GLOB, IndexRebuildScheduler } from '../utils/indexing';
+import { getAnalysisEngine } from '../analysis/engine';
+import { classifyHarmonyFile, normalizeFsPath } from '../analysis/typescriptEngine';
+import type { TrackedFile, TrackedFileKind } from '../analysis/types';
 
-export const TRACKED_FILE_KINDS = [
-  'arkts',
-  'buildProfile',
-  'ohPackage',
-  'moduleJson',
-  'appJson',
-  'hvigorConfig',
-  'hvigorScript',
-  'resource',
-] as const;
+export { classifyHarmonyFile, normalizeFsPath } from '../analysis/typescriptEngine';
 
-export type HarmonyTrackedFileKind = typeof TRACKED_FILE_KINDS[number];
+export { TRACKED_FILE_KINDS } from '../analysis/types';
+
+export type HarmonyTrackedFileKind = TrackedFileKind;
 export type HarmonyFileChangeType = 'created' | 'changed' | 'deleted';
 
-export interface HarmonyTrackedFile {
-  path: string;
-  kind: HarmonyTrackedFileKind;
-  module?: string;
-}
+export type HarmonyTrackedFile = TrackedFile;
 
 export interface HarmonyProjectFileIndex {
   rootPath: string;
@@ -41,6 +33,10 @@ const TRACKED_PATTERNS = [
   '**/src/main/resources/**',
 ] as const;
 
+// One search request covers the same alternatives; final index ordering is
+// independent of search order because summarizeTrackedFiles sorts by path.
+const TRACKED_SEARCH_PATTERN = `{${TRACKED_PATTERNS.join(',')}}`;
+
 export function createEmptyTrackedFileCounts(): Record<HarmonyTrackedFileKind, number> {
   return {
     arkts: 0,
@@ -52,82 +48,6 @@ export function createEmptyTrackedFileCounts(): Record<HarmonyTrackedFileKind, n
     hvigorScript: 0,
     resource: 0,
   };
-}
-
-export function normalizeFsPath(fsPath: string): string {
-  return fsPath.replace(/\\/g, '/').replace(/\/+$/, '');
-}
-
-export function classifyHarmonyFile(rootPath: string, fsPath: string): HarmonyTrackedFile | undefined {
-  const normalizedRoot = normalizeFsPath(rootPath);
-  const normalizedFile = normalizeFsPath(fsPath);
-  const rootPrefix = `${normalizedRoot}/`;
-
-  if (!normalizedFile.startsWith(rootPrefix)) {
-    return undefined;
-  }
-
-  const relativePath = normalizedFile.slice(rootPrefix.length);
-  if (!relativePath) {
-    return undefined;
-  }
-
-  if (relativePath === CONFIG_FILES.BUILD_PROFILE) {
-    return { path: normalizedFile, kind: 'buildProfile' };
-  }
-
-  if (relativePath === CONFIG_FILES.OH_PACKAGE) {
-    return { path: normalizedFile, kind: 'ohPackage' };
-  }
-
-  if (relativePath === `AppScope/${CONFIG_FILES.APP_JSON}`) {
-    return { path: normalizedFile, kind: 'appJson' };
-  }
-
-  if (relativePath === `hvigor/${CONFIG_FILES.HVIGOR_CONFIG}`) {
-    return { path: normalizedFile, kind: 'hvigorConfig' };
-  }
-
-  if (relativePath === 'hvigorw' || relativePath === 'hvigorw.bat') {
-    return { path: normalizedFile, kind: 'hvigorScript' };
-  }
-
-  const parts = relativePath.split('/');
-  const moduleName = parts[0];
-
-  if (parts.length >= 2 && parts[1] === CONFIG_FILES.OH_PACKAGE) {
-    return { path: normalizedFile, kind: 'ohPackage', module: moduleName };
-  }
-
-  if (
-    parts.length >= 4
-    && parts[1] === 'src'
-    && parts[2] === 'main'
-    && parts[3] === CONFIG_FILES.MODULE_JSON
-  ) {
-    return { path: normalizedFile, kind: 'moduleJson', module: moduleName };
-  }
-
-  if (
-    parts.length >= 5
-    && parts[1] === 'src'
-    && parts[2] === 'main'
-    && parts[3] === 'ets'
-    && normalizedFile.endsWith(ETS_EXTENSION)
-  ) {
-    return { path: normalizedFile, kind: 'arkts', module: moduleName };
-  }
-
-  if (
-    parts.length >= 5
-    && parts[1] === 'src'
-    && parts[2] === 'main'
-    && parts[3] === 'resources'
-  ) {
-    return { path: normalizedFile, kind: 'resource', module: moduleName };
-  }
-
-  return undefined;
 }
 
 export function summarizeTrackedFiles(rootPath: string, files: HarmonyTrackedFile[]): HarmonyProjectFileIndex {
@@ -161,7 +81,10 @@ export function summarizeTrackedFiles(rootPath: string, files: HarmonyTrackedFil
 export class HarmonyProjectFileTracker implements vscode.Disposable {
   private readonly disposables: vscode.Disposable[] = [];
   private index?: HarmonyProjectFileIndex;
-  private rebuildVersion = 0;
+  private readonly rebuildScheduler = new IndexRebuildScheduler((isCurrent) => this.scan(isCurrent));
+  private disposed = false;
+  private changeRevision = 0;
+  private committedRevision = -1;
 
   constructor(
     private readonly rootUri: vscode.Uri,
@@ -177,37 +100,52 @@ export class HarmonyProjectFileTracker implements vscode.Disposable {
   }
 
   async rebuild(): Promise<HarmonyProjectFileIndex> {
-    const rebuildVersion = ++this.rebuildVersion;
-    const fileMap = new Map<string, HarmonyTrackedFile>();
+    if (this.disposed) return this.index ?? summarizeTrackedFiles(this.rootUri.fsPath, []);
+    this.changeRevision += 1;
+    // Finishing an invalidated scan must not satisfy callers waiting for a fresh index.
+    do {
+      await this.rebuildScheduler.request();
+    } while (!this.disposed && this.committedRevision !== this.changeRevision);
+    return this.index ?? summarizeTrackedFiles(this.rootUri.fsPath, []);
+  }
 
-    for (const pattern of TRACKED_PATTERNS) {
-      const matches = await vscode.workspace.findFiles(
-        new vscode.RelativePattern(this.rootUri, pattern),
-        '**/node_modules/**'
-      );
-      if (!this.isLatestRebuild(rebuildVersion)) {
-        return this.index ?? summarizeTrackedFiles(this.rootUri.fsPath, Array.from(fileMap.values()));
-      }
+  private async scan(isScheduledCurrent: () => boolean): Promise<void> {
+    const revision = this.changeRevision;
+    const isCurrent = () => isScheduledCurrent() && revision === this.changeRevision;
+    const paths = new Map<string, string>();
 
-      for (const uri of matches) {
-        const tracked = classifyHarmonyFile(this.rootUri.fsPath, uri.fsPath);
-        if (tracked) {
-          fileMap.set(normalizeFsPath(tracked.path), tracked);
-        }
-      }
+    const matches = await vscode.workspace.findFiles(
+      new vscode.RelativePattern(this.rootUri, TRACKED_SEARCH_PATTERN),
+      INDEX_EXCLUDE_GLOB
+    );
+    if (!isCurrent()) {
+      return;
+    }
+    for (const uri of matches) {
+      const key = normalizeFsPath(uri.fsPath);
+      if (!paths.has(key)) paths.set(key, uri.fsPath);
     }
 
-    const nextIndex = summarizeTrackedFiles(this.rootUri.fsPath, Array.from(fileMap.values()));
-    if (!this.isLatestRebuild(rebuildVersion)) {
-      return this.index ?? nextIndex;
+    let files: HarmonyTrackedFile[];
+    try {
+      files = await getAnalysisEngine().classifyFiles(this.rootUri.fsPath, Array.from(paths.values()));
+    } catch (error) {
+      if (!isCurrent()) return;
+      throw error;
+    }
+    if (!isCurrent()) {
+      return;
     }
 
-    this.index = nextIndex;
+    // Keep locale-sensitive ordering in the host so changing engines cannot reorder the tree.
+    this.index = summarizeTrackedFiles(this.rootUri.fsPath, files);
+    this.committedRevision = revision;
     this.eventBus?.emit('project:indexUpdated', this.index);
-    return this.index;
   }
 
   dispose(): void {
+    this.disposed = true;
+    this.rebuildScheduler.dispose();
     this.disposables.forEach((disposable) => disposable.dispose());
   }
 
@@ -219,11 +157,16 @@ export class HarmonyProjectFileTracker implements vscode.Disposable {
     return watcher;
   }
 
-  private async handleFileEvent(change: HarmonyFileChangeType, uri: vscode.Uri): Promise<void> {
+  private handleFileEvent(change: HarmonyFileChangeType, uri: vscode.Uri): void {
+    if (this.disposed) {
+      return;
+    }
     const tracked = classifyHarmonyFile(this.rootUri.fsPath, uri.fsPath);
     if (!tracked) {
       return;
     }
+    const refreshPaths = change !== 'changed' || !this.index;
+    if (refreshPaths) this.changeRevision += 1;
 
     this.eventBus?.emit('project:fileChanged', {
       file: tracked.path,
@@ -239,10 +182,9 @@ export class HarmonyProjectFileTracker implements vscode.Disposable {
       });
     }
 
-    await this.rebuild();
-  }
-
-  private isLatestRebuild(rebuildVersion: number): boolean {
-    return rebuildVersion === this.rebuildVersion;
+    // This index stores paths and kinds; editing contents cannot change either.
+    if (refreshPaths) {
+      this.rebuildScheduler.schedule();
+    }
   }
 }

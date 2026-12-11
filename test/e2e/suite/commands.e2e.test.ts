@@ -1,5 +1,6 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
+import { withArkTsDocument } from './documentFixture';
 
 const EXTENSION_ID = 'corn12138.harmony-dev-tools';
 
@@ -28,6 +29,16 @@ suite('E2E: Commands Stress', () => {
 
   for (const cmd of SAFE_COMMANDS) {
     test(`${cmd} executes without throwing`, async () => {
+      if (cmd === 'harmony.formatDocument' || cmd === 'harmony.organizeImports') {
+        // These commands target the active editor; an owned document prevents
+        // unrelated fixture contents from being changed or saved by the command.
+        await withArkTsDocument('@Component\nstruct Example {\n  build() { Column() {} }\n}', async document => {
+          assert.strictEqual(vscode.window.activeTextEditor?.document.uri.toString(), document.uri.toString());
+          await vscode.commands.executeCommand(cmd);
+          assert.ok(!document.isClosed, 'The command must leave its document available');
+        });
+        return;
+      }
       try {
         await vscode.commands.executeCommand(cmd);
         assert.ok(true);

@@ -111,7 +111,7 @@ describe('apiCompatChecker data', () => {
     });
 
     it('should parse compileSdkVersion without quotes for legacy projects', () => {
-      const content = 'compileSdkVersion: 13';
+      const content = '{ compileSdkVersion: 13 }';
       const target = detectHarmonySdkFromBuildProfile(content);
       expect(target?.field).toBe('compileSdkVersion');
       expect(target?.apiLevel).toBe(13);

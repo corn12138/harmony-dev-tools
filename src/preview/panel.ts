@@ -1,8 +1,9 @@
 import * as vscode from 'vscode';
 import { parseArkUI, renderToHtml } from './arkuiRenderer';
+import { buildWebviewContentSecurityPolicy, createNonce } from '../utils/security';
 
 let currentPanel: vscode.WebviewPanel | undefined;
-let currentDeviceType: 'phone' | 'tablet' | 'wearable' | 'car' = 'phone';
+let currentDeviceType: keyof typeof DEVICE_FRAMES = 'phone';
 let panelDisposables: vscode.Disposable[] = [];
 
 const DEVICE_FRAMES: Record<string, { width: number; height: number; radius: number }> = {
@@ -32,14 +33,14 @@ export async function previewComponent(): Promise<void> {
     'harmonyPreview',
     `Preview: ${componentName}`,
     vscode.ViewColumn.Beside,
-    { enableScripts: true, retainContextWhenHidden: true }
+    { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] }
   );
 
-  currentPanel.webview.html = buildPreviewHtml(source, componentName);
+  currentPanel.webview.html = buildPreviewHtml(currentPanel.webview, source, componentName);
 
   panelDisposables.push(
     currentPanel.webview.onDidReceiveMessage((msg) => {
-      if (msg.command === 'setDevice') {
+      if (isSetDeviceMessage(msg)) {
         currentDeviceType = msg.type;
         const activeEditor = vscode.window.activeTextEditor;
         if (currentPanel && activeEditor?.document.languageId === 'arkts') {
@@ -77,7 +78,7 @@ function updatePreview(doc: vscode.TextDocument): void {
   const source = doc.getText();
   const name = extractComponentName(source);
   currentPanel.title = `Preview: ${name}`;
-  currentPanel.webview.html = buildPreviewHtml(source, name);
+  currentPanel.webview.html = buildPreviewHtml(currentPanel.webview, source, name);
 }
 
 function extractComponentName(source: string): string {
@@ -85,15 +86,18 @@ function extractComponentName(source: string): string {
   return match?.[1] ?? 'Component';
 }
 
-function buildPreviewHtml(source: string, componentName: string): string {
+function buildPreviewHtml(webview: vscode.Webview, source: string, componentName: string): string {
   const tree = parseArkUI(source);
   const renderedContent = tree ? renderToHtml(tree) : renderFallback(source);
   const device = DEVICE_FRAMES[currentDeviceType];
+  const nonce = createNonce();
+  const csp = buildWebviewContentSecurityPolicy(webview.cspSource, nonce);
 
   return `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="${csp}">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -187,10 +191,10 @@ function buildPreviewHtml(source: string, componentName: string): string {
 <body>
   <div class="toolbar">
     <span class="title">Device:</span>
-    <button onclick="setDevice('phone')" ${currentDeviceType === 'phone' ? 'class="active"' : ''}>Phone</button>
-    <button onclick="setDevice('tablet')" ${currentDeviceType === 'tablet' ? 'class="active"' : ''}>Tablet</button>
-    <button onclick="setDevice('wearable')" ${currentDeviceType === 'wearable' ? 'class="active"' : ''}>Watch</button>
-    <button onclick="setDevice('car')" ${currentDeviceType === 'car' ? 'class="active"' : ''}>Car</button>
+    <button type="button" data-device="phone" ${currentDeviceType === 'phone' ? 'class="active"' : ''}>Phone</button>
+    <button type="button" data-device="tablet" ${currentDeviceType === 'tablet' ? 'class="active"' : ''}>Tablet</button>
+    <button type="button" data-device="wearable" ${currentDeviceType === 'wearable' ? 'class="active"' : ''}>Watch</button>
+    <button type="button" data-device="car" ${currentDeviceType === 'car' ? 'class="active"' : ''}>Car</button>
   </div>
 
   <div class="device-frame">
@@ -201,11 +205,16 @@ function buildPreviewHtml(source: string, componentName: string): string {
     </div>
   </div>
 
-  <script>
+  <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
-    function setDevice(type) {
-      vscode.postMessage({ command: 'setDevice', type });
-    }
+    document.querySelectorAll('[data-device]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const type = button.getAttribute('data-device');
+        if (type) {
+          vscode.postMessage({ command: 'setDevice', type });
+        }
+      });
+    });
   </script>
 </body>
 </html>`;
@@ -217,4 +226,16 @@ function renderFallback(source: string): string {
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function isSetDeviceMessage(
+  msg: unknown,
+): msg is { command: 'setDevice'; type: keyof typeof DEVICE_FRAMES } {
+  return Boolean(
+    msg
+    && typeof msg === 'object'
+    && (msg as { command?: unknown }).command === 'setDevice'
+    && typeof (msg as { type?: unknown }).type === 'string'
+    && (msg as { type: string }).type in DEVICE_FRAMES,
+  );
 }

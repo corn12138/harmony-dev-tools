@@ -5,6 +5,7 @@ import { readBundleName, readEntryAbility } from '../utils/projectMetadata';
 import { getPreferredWorkspaceFolder } from '../utils/workspace';
 import { ensureConnectedDevice, type ConnectedDevice } from '../device/devices';
 import { buildHdcTargetArgs, buildHdcTerminalCommand, rawTerminalArg } from '../utils/hdc';
+import { quoteShellArg } from '../utils/shell';
 import { resolveAssembleHapPreflight } from './preflight';
 
 let buildTerminal: vscode.Terminal | undefined;
@@ -167,7 +168,7 @@ function buildLaunchCommand(options: {
   bundleName: string;
   abilityName: string;
 }): string {
-  const aaCommand = `aa start -a ${options.abilityName} -b ${options.bundleName}`;
+  const aaCommand = `aa start -a ${quoteShellArg(options.abilityName)} -b ${quoteShellArg(options.bundleName)}`;
   return buildHdcTerminalCommand(
     options.hdc,
     [...buildHdcTargetArgs(options.deviceId), 'shell', aaCommand],
@@ -179,7 +180,7 @@ function buildStopCommand(options: {
   deviceId: string;
   bundleName: string;
 }): string {
-  const stopCommand = `aa force-stop ${options.bundleName}`;
+  const stopCommand = `aa force-stop ${quoteShellArg(options.bundleName)}`;
   return buildHdcTerminalCommand(
     options.hdc,
     [...buildHdcTargetArgs(options.deviceId), 'shell', stopCommand],

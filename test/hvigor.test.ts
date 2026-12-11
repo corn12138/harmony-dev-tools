@@ -29,6 +29,13 @@ describe('hvigor utils', () => {
       .toBe('hvigorw.bat :entry:clean --no-daemon');
   });
 
+  it('rejects unsafe hvigor identifiers', () => {
+    expect(() => buildHvigorCommand({ task: 'assembleHap && whoami', platform: 'darwin' }))
+      .toThrow('Unsafe hvigor task name');
+    expect(() => buildHvigorCommand({ task: 'assembleHap', module: '../entry', platform: 'darwin' }))
+      .toThrow('Unsafe hvigor module name');
+  });
+
   it('should detect project-local hvigor runtime references', () => {
     const script = 'HVIGOR_WRAPPER_SCRIPT=${HVIGOR_APP_HOME}/hvigor/hvigor-wrapper.js';
     expect(detectHvigorRuntimeReferences(script)).toEqual(['hvigor/hvigor-wrapper.js']);

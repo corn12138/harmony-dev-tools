@@ -6,8 +6,9 @@ node_modules/**
 .claude/**
 docs/**
 scripts/**
+native/**
 *.ts
-!dist/**
+dist/test/**
 tsconfig.json
 vitest.config.ts
 .eslintrc.*

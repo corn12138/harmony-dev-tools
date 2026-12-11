@@ -1,0 +1,1747 @@
+{
+  "platform": "darwin-arm64",
+  "node": "v24.12.0",
+  "iterations": 20,
+  "coldIterations": 20,
+  "loadAverage": [
+    7.37158203125,
+    11.67333984375,
+    9.43359375
+  ],
+  "order": "Alternating AB/BA",
+  "methodology": "Actual .ets files and production scanFiles with real reads, current TypeScript worker vs optional Rust session including unsupported-document worker fallback. No VS Code discovery, webview rendering, disk-cache flushing or file edits. Cold includes fresh process startup (firstResultMs isolates time to the first file result, i.e. startup + first read/IPC); warm is within one manual scan session. Each per-file result checked against existing TypeScript AST oracle. Timing includes equality checks for both modes.",
+  "projects": [
+    {
+      "project": "/Users/huangyuming/Desktop/鸿蒙激励项目/StarMotionIsland",
+      "files": 163,
+      "bytes": 439574,
+      "fingerprint": "8b102daeae005b814be6cd802f59c17b80e7c7c7f3749dcc645e550cfc8c56bf",
+      "sourceUnchanged": true,
+      "matches": 0,
+      "cold": {
+        "typescript": {
+          "samples": 20,
+          "elapsedMs": {
+            "p50": 593.2917500000003,
+            "p95": 649.8086249999997
+          },
+          "firstResultMs": {
+            "p50": 345.52758299999914,
+            "p95": 386.33079200000066
+          },
+          "analysisMs": {
+            "p50": 531.7524559999947,
+            "p95": 582.5262909999929
+          },
+          "readMs": {
+            "p50": 60.614671000003,
+            "p95": 78.4470390000206
+          },
+          "nativeDocuments": {
+            "p50": 0,
+            "p95": 0
+          },
+          "fallbackDocuments": {
+            "p50": 163,
+            "p95": 163
+          },
+          "resultHashes": [
+            "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+          ]
+        },
+        "rust": {
+          "samples": 20,
+          "elapsedMs": {
+            "p50": 423.8162080000002,
+            "p95": 476.4683330000007
+          },
+          "firstResultMs": {
+            "p50": 7.890207999998893,
+            "p95": 11.268375000000106
+          },
+          "analysisMs": {
+            "p50": 381.4067559999967,
+            "p95": 427.31466599999476
+          },
+          "readMs": {
+            "p50": 42.7637100000029,
+            "p95": 56.3422939999582
+          },
+          "nativeDocuments": {
+            "p50": 162,
+            "p95": 162
+          },
+          "fallbackDocuments": {
+            "p50": 1,
+            "p95": 1
+          },
+          "resultHashes": [
+            "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+          ]
+        }
+      },
+      "warm": {
+        "typescript": {
+          "samples": 20,
+          "elapsedMs": {
+            "p50": 115.36979200000133,
+            "p95": 135.57091700000092
+          },
+          "firstResultMs": {
+            "p50": 0.7878750000018044,
+            "p95": 1.0317089999989548
+          },
+          "analysisMs": {
+            "p50": 75.1532410000109,
+            "p95": 82.7074629999588
+          },
+          "readMs": {
+            "p50": 38.412457999987964,
+            "p95": 56.18279199999233
+          },
+          "nativeDocuments": {
+            "p50": 0,
+            "p95": 0
+          },
+          "fallbackDocuments": {
+            "p50": 163,
+            "p95": 163
+          },
+          "resultHashes": [
+            "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+          ]
+        },
+        "rust": {
+          "samples": 20,
+          "elapsedMs": {
+            "p50": 60.98729200000162,
+            "p95": 68.70349999999962
+          },
+          "firstResultMs": {
+            "p50": 0.5080410000009579,
+            "p95": 0.6836670000011509
+          },
+          "analysisMs": {
+            "p50": 23.19354299997576,
+            "p95": 26.04121300001134
+          },
+          "readMs": {
+            "p50": 34.8036639999882,
+            "p95": 41.892294999990554
+          },
+          "nativeDocuments": {
+            "p50": 162,
+            "p95": 162
+          },
+          "fallbackDocuments": {
+            "p50": 1,
+            "p95": 1
+          },
+          "resultHashes": [
+            "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+          ]
+        }
+      },
+      "raw": {
+        "cold": {
+          "typescript": [
+            {
+              "elapsedMs": 603.040417,
+              "firstResultMs": 357.18791699999997,
+              "analysisMs": 532.5709140000014,
+              "readMs": 61.87308399999904,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 613.4586250000002,
+              "firstResultMs": 361.8740419999999,
+              "analysisMs": 547.9822469999997,
+              "readMs": 61.11179499999912,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 588.3582080000001,
+              "firstResultMs": 343.7957500000002,
+              "analysisMs": 521.8844619999995,
+              "readMs": 62.20091300000422,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 580.2576670000003,
+              "firstResultMs": 338.76454200000035,
+              "analysisMs": 526.6694070000017,
+              "readMs": 50.2337949999951,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 566.0399579999994,
+              "firstResultMs": 337.0762500000001,
+              "analysisMs": 511.1955839999955,
+              "readMs": 51.38866899999812,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 574.2588750000004,
+              "firstResultMs": 341.6768750000001,
+              "analysisMs": 517.137128999997,
+              "readMs": 53.64866699999493,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 590.7279580000004,
+              "firstResultMs": 351.0312920000006,
+              "analysisMs": 526.6094189999958,
+              "readMs": 60.614671000003,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 593.2917500000003,
+              "firstResultMs": 350.21487499999967,
+              "analysisMs": 535.0324850000243,
+              "readMs": 54.87845699999252,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 604.9190420000014,
+              "firstResultMs": 343.03795900000114,
+              "analysisMs": 537.7304189999886,
+              "readMs": 63.34483700000601,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 567.4922500000011,
+              "firstResultMs": 339.65108300000065,
+              "analysisMs": 512.5950069999944,
+              "readMs": 51.582499000003736,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 726.009,
+              "firstResultMs": 453.61099999999897,
+              "analysisMs": 656.4609149999924,
+              "readMs": 65.0627960000038,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 649.8086249999997,
+              "firstResultMs": 386.33079200000066,
+              "analysisMs": 582.5262909999929,
+              "readMs": 59.3277909999797,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 579.2807499999999,
+              "firstResultMs": 351.50216700000055,
+              "analysisMs": 522.770249000012,
+              "readMs": 52.99712400000317,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 601.1198750000003,
+              "firstResultMs": 338.00737500000105,
+              "analysisMs": 522.0098409999828,
+              "readMs": 75.15191199999936,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 645.3667079999996,
+              "firstResultMs": 348.45337500000096,
+              "analysisMs": 550.7575809999926,
+              "readMs": 89.92325199999323,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 573.739625000002,
+              "firstResultMs": 344.56608400000187,
+              "analysisMs": 518.0678689999659,
+              "readMs": 52.453577999978734,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 581.3257080000003,
+              "firstResultMs": 345.52758299999914,
+              "analysisMs": 519.0665829999743,
+              "readMs": 59.06754000001456,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 587.1737920000014,
+              "firstResultMs": 340.45858299999963,
+              "analysisMs": 531.7524559999947,
+              "readMs": 52.11837199999354,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 611.5299169999998,
+              "firstResultMs": 341.08079200000066,
+              "analysisMs": 542.6229989999883,
+              "readMs": 65.19920999999886,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 632.2705829999977,
+              "firstResultMs": 351.18429099999776,
+              "analysisMs": 549.879706000007,
+              "readMs": 78.4470390000206,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            }
+          ],
+          "rust": [
+            {
+              "elapsedMs": 433.3604580000001,
+              "firstResultMs": 11.268375000000106,
+              "analysisMs": 382.6450850000001,
+              "readMs": 47.840834000002815,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 422.58658400000013,
+              "firstResultMs": 8.239250000000084,
+              "analysisMs": 377.22262699999965,
+              "readMs": 43.14641500000039,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 429.05179099999987,
+              "firstResultMs": 7.630957999999737,
+              "analysisMs": 385.7697979999989,
+              "readMs": 41.355500999999094,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 417.03829099999984,
+              "firstResultMs": 8.38591600000018,
+              "analysisMs": 372.5482389999984,
+              "readMs": 42.7637100000029,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 420.77741700000024,
+              "firstResultMs": 7.698374999999942,
+              "analysisMs": 380.5315820000078,
+              "readMs": 38.239333999994415,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 417.82370900000024,
+              "firstResultMs": 8.151334000000134,
+              "analysisMs": 376.61161999999877,
+              "readMs": 39.61012400000163,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 429.5791250000002,
+              "firstResultMs": 7.593917000000147,
+              "analysisMs": 383.38500600000225,
+              "readMs": 44.08996200000274,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 419.08983400000034,
+              "firstResultMs": 7.868250000000444,
+              "analysisMs": 381.4067559999967,
+              "readMs": 35.72912900000665,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 415.91200000000026,
+              "firstResultMs": 7.890207999998893,
+              "analysisMs": 375.4510890000038,
+              "readMs": 38.3960849999803,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 419.4187500000007,
+              "firstResultMs": 6.371957999999722,
+              "analysisMs": 375.3663459999934,
+              "readMs": 42.14091799999915,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 470.76979199999914,
+              "firstResultMs": 8.509124999998676,
+              "analysisMs": 420.4082880000078,
+              "readMs": 48.42100400000891,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 476.4683330000007,
+              "firstResultMs": 7.790082999999868,
+              "analysisMs": 427.31466599999476,
+              "readMs": 46.995708000002196,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 416.11745899999914,
+              "firstResultMs": 7.644000000000233,
+              "analysisMs": 375.75278900001285,
+              "readMs": 38.50049300000683,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 431.2916670000013,
+              "firstResultMs": 7.98791700000038,
+              "analysisMs": 387.7645849999808,
+              "readMs": 41.79628399998364,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 436.59612500000003,
+              "firstResultMs": 7.461291999999958,
+              "analysisMs": 381.97767199998634,
+              "readMs": 52.28762500000266,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 415.794291000002,
+              "firstResultMs": 7.981583000000683,
+              "analysisMs": 375.3872540000084,
+              "readMs": 38.48804900000323,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 444.16291699999783,
+              "firstResultMs": 7.971541999999317,
+              "analysisMs": 385.82849300000817,
+              "readMs": 56.3422939999582,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 423.8162080000002,
+              "firstResultMs": 7.15008300000045,
+              "analysisMs": 377.607835000028,
+              "readMs": 44.180378999986715,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 561.0767500000002,
+              "firstResultMs": 14.919582999998966,
+              "analysisMs": 477.0161670000307,
+              "readMs": 81.15504700001475,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 415.1466670000009,
+              "firstResultMs": 7.817374999998719,
+              "analysisMs": 371.62949500001196,
+              "readMs": 41.77087499998015,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            }
+          ]
+        },
+        "warm": {
+          "typescript": [
+            {
+              "elapsedMs": 120.52408299999661,
+              "firstResultMs": 0.775207999999111,
+              "analysisMs": 81.30203099998107,
+              "readMs": 37.86942400003318,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 135.1664579999997,
+              "firstResultMs": 0.9128329999984999,
+              "analysisMs": 82.7074629999588,
+              "readMs": 50.62137499999517,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 118.7847499999989,
+              "firstResultMs": 0.6802079999979469,
+              "analysisMs": 77.77341799998248,
+              "readMs": 39.67258600000787,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 123.00208399999974,
+              "firstResultMs": 1.0317089999989548,
+              "analysisMs": 77.7301239999797,
+              "readMs": 43.907335999963834,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 135.57091700000092,
+              "firstResultMs": 0.7878750000018044,
+              "analysisMs": 76.66908399997556,
+              "readMs": 57.44796100000531,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 134.27062500000102,
+              "firstResultMs": 1.0560000000004948,
+              "analysisMs": 78.56374799997866,
+              "readMs": 54.29983799999172,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 127.87162499999977,
+              "firstResultMs": 0.7146250000005239,
+              "analysisMs": 77.35829400000148,
+              "readMs": 48.92754000000423,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 111.83266699999876,
+              "firstResultMs": 0.9652080000014394,
+              "analysisMs": 74.67350400000214,
+              "readMs": 35.944424999994226,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 110.13929199999984,
+              "firstResultMs": 0.8343750000021828,
+              "analysisMs": 72.69287300001452,
+              "readMs": 36.304540999983146,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 115.98108400000274,
+              "firstResultMs": 0.8660000000018044,
+              "analysisMs": 76.17871500002002,
+              "readMs": 38.528757000029145,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 110.01158399999986,
+              "firstResultMs": 0.6580419999991136,
+              "analysisMs": 72.72053599998253,
+              "readMs": 36.07395700002962,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 114.97679199999766,
+              "firstResultMs": 0.9063339999993332,
+              "analysisMs": 75.1532410000109,
+              "readMs": 38.412457999987964,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 109.257916999999,
+              "firstResultMs": 0.6277499999996508,
+              "analysisMs": 72.33944800002064,
+              "readMs": 35.6049579999999,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 108.79420799999934,
+              "firstResultMs": 0.7774170000011509,
+              "analysisMs": 72.49675000001298,
+              "readMs": 35.24208799998087,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 106.30633300000045,
+              "firstResultMs": 0.6384579999976268,
+              "analysisMs": 70.82583799999702,
+              "readMs": 34.42666300001292,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 109.15395799999897,
+              "firstResultMs": 0.7205829999984417,
+              "analysisMs": 72.8521290000208,
+              "readMs": 35.22000000003027,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 112.02408300000025,
+              "firstResultMs": 0.6300420000006852,
+              "analysisMs": 73.42311499999778,
+              "readMs": 37.38417599999957,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 111.87625000000116,
+              "firstResultMs": 0.7930420000011509,
+              "analysisMs": 73.89729699999225,
+              "readMs": 36.95138099997712,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 145.53754200000185,
+              "firstResultMs": 0.6217500000020664,
+              "analysisMs": 87.84879400001228,
+              "readMs": 56.18279199999233,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 115.36979200000133,
+              "firstResultMs": 0.8919580000001588,
+              "analysisMs": 71.35817599999064,
+              "readMs": 42.39675500002704,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 163,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            }
+          ],
+          "rust": [
+            {
+              "elapsedMs": 61.8504580000008,
+              "firstResultMs": 0.5080410000009579,
+              "analysisMs": 26.432333999990078,
+              "readMs": 33.75845400003527,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 61.48145800000202,
+              "firstResultMs": 0.3897080000024289,
+              "analysisMs": 26.04121300001134,
+              "readMs": 33.634410999991815,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 64.2591250000005,
+              "firstResultMs": 0.5566250000010768,
+              "analysisMs": 24.138377999981458,
+              "readMs": 38.793970000017,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 64.37049999999726,
+              "firstResultMs": 0.37299999999959255,
+              "analysisMs": 22.59937600000194,
+              "readMs": 40.66187599998375,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 75.60074999999779,
+              "firstResultMs": 0.6604579999984708,
+              "analysisMs": 25.220833000006678,
+              "readMs": 49.00528699999995,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 64.66783299999952,
+              "firstResultMs": 0.304667000000336,
+              "analysisMs": 23.757536000015534,
+              "readMs": 39.57415499993658,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 68.70349999999962,
+              "firstResultMs": 0.6282500000015716,
+              "analysisMs": 25.39920799999527,
+              "readMs": 41.892294999990554,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 59.26670899999954,
+              "firstResultMs": 0.41999999999825377,
+              "analysisMs": 23.790623999964737,
+              "readMs": 33.89257600001656,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 61.55050000000119,
+              "firstResultMs": 0.5394999999989523,
+              "analysisMs": 24.656459999980143,
+              "readMs": 35.4276210000462,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 59.310333000001265,
+              "firstResultMs": 0.3385000000016589,
+              "analysisMs": 23.19354299997576,
+              "readMs": 34.8036639999882,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 56.93645800000013,
+              "firstResultMs": 0.6836670000011509,
+              "analysisMs": 22.803089999993972,
+              "readMs": 32.73753900000156,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 53.37016699999731,
+              "firstResultMs": 0.34950000000026193,
+              "analysisMs": 21.229045000018232,
+              "readMs": 30.668838999976288,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 55.710792000001675,
+              "firstResultMs": 0.5111250000009022,
+              "analysisMs": 22.45457800002623,
+              "readMs": 31.801210999961768,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 54.39820899999904,
+              "firstResultMs": 0.40141700000094716,
+              "analysisMs": 21.466829000015423,
+              "readMs": 31.592713000016374,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 54.73466700000063,
+              "firstResultMs": 0.5026670000006561,
+              "analysisMs": 21.9585410000509,
+              "readMs": 31.533123000011983,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 54.857708000003186,
+              "firstResultMs": 0.38695800000277814,
+              "analysisMs": 21.481955999985075,
+              "readMs": 32.158372000012605,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 60.98729200000162,
+              "firstResultMs": 0.5540420000033919,
+              "analysisMs": 24.427411999993637,
+              "readMs": 35.36278400001174,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 54.104000000003,
+              "firstResultMs": 0.3380410000027041,
+              "analysisMs": 21.362502999974822,
+              "readMs": 31.56087700000353,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 58.582249999999476,
+              "firstResultMs": 1.0730829999993148,
+              "analysisMs": 19.716959999957908,
+              "readMs": 37.61174900003607,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            },
+            {
+              "elapsedMs": 62.308625000001484,
+              "firstResultMs": 0.5974590000005264,
+              "analysisMs": 22.232708000021375,
+              "readMs": 39.128335999994306,
+              "nativeDocuments": 162,
+              "fallbackDocuments": 1,
+              "resultHash": "7b705037bc8a3dbe069b2e316687c3b8db99823ec870934e66755a34080dd131"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "project": "/Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client",
+      "files": 22,
+      "bytes": 70416,
+      "fingerprint": "4e7dc1862ed95610896281e3528bfc1a9616e2d570b0f338bd6c5b4a14b781f8",
+      "sourceUnchanged": true,
+      "matches": 1,
+      "cold": {
+        "typescript": {
+          "samples": 20,
+          "elapsedMs": {
+            "p50": 413.0011250000025,
+            "p95": 419.1646249999976
+          },
+          "firstResultMs": {
+            "p50": 341.13937499999884,
+            "p95": 345.2915409999987
+          },
+          "analysisMs": {
+            "p50": 401.8738749999902,
+            "p95": 405.64154299998336
+          },
+          "readMs": {
+            "p50": 9.978916000000027,
+            "p95": 12.377499000016542
+          },
+          "nativeDocuments": {
+            "p50": 0,
+            "p95": 0
+          },
+          "fallbackDocuments": {
+            "p50": 22,
+            "p95": 22
+          },
+          "resultHashes": [
+            "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+          ]
+        },
+        "rust": {
+          "samples": 20,
+          "elapsedMs": {
+            "p50": 365.28775000000314,
+            "p95": 368.9993340000001
+          },
+          "firstResultMs": {
+            "p50": 7.993207999999868,
+            "p95": 10.048541999996814
+          },
+          "analysisMs": {
+            "p50": 357.9552499999845,
+            "p95": 363.08225000000675
+          },
+          "readMs": {
+            "p50": 5.931707000003371,
+            "p95": 8.301208999982919
+          },
+          "nativeDocuments": {
+            "p50": 21,
+            "p95": 21
+          },
+          "fallbackDocuments": {
+            "p50": 1,
+            "p95": 1
+          },
+          "resultHashes": [
+            "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+          ]
+        }
+      },
+      "warm": {
+        "typescript": {
+          "samples": 20,
+          "elapsedMs": {
+            "p50": 20.842334000000847,
+            "p95": 26.299374999995052
+          },
+          "firstResultMs": {
+            "p50": 0.6931669999976293,
+            "p95": 0.9981249999982538
+          },
+          "analysisMs": {
+            "p50": 14.626912999970955,
+            "p95": 19.27804300004209
+          },
+          "readMs": {
+            "p50": 5.964041999992332,
+            "p95": 7.079997999993793
+          },
+          "nativeDocuments": {
+            "p50": 0,
+            "p95": 0
+          },
+          "fallbackDocuments": {
+            "p50": 22,
+            "p95": 22
+          },
+          "resultHashes": [
+            "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+          ]
+        },
+        "rust": {
+          "samples": 20,
+          "elapsedMs": {
+            "p50": 10.653082999997423,
+            "p95": 13.327500000006694
+          },
+          "firstResultMs": {
+            "p50": 0.43699999999807915,
+            "p95": 0.6661249999961001
+          },
+          "analysisMs": {
+            "p50": 5.4337500000110595,
+            "p95": 6.385333000027458
+          },
+          "readMs": {
+            "p50": 4.8495000000039,
+            "p95": 7.0997929999939515
+          },
+          "nativeDocuments": {
+            "p50": 21,
+            "p95": 21
+          },
+          "fallbackDocuments": {
+            "p50": 1,
+            "p95": 1
+          },
+          "resultHashes": [
+            "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+          ]
+        }
+      },
+      "raw": {
+        "cold": {
+          "typescript": [
+            {
+              "elapsedMs": 408.9654580000024,
+              "firstResultMs": 335.4577500000014,
+              "analysisMs": 396.9139570000043,
+              "readMs": 10.257040999997116,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 406.828125,
+              "firstResultMs": 337.45124999999825,
+              "analysisMs": 396.69250000000466,
+              "readMs": 8.90150000000358,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 407.8252919999977,
+              "firstResultMs": 338.9792500000003,
+              "analysisMs": 399.0292080000072,
+              "readMs": 7.6487510000042676,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 412.35808299999917,
+              "firstResultMs": 342.37512499999866,
+              "analysisMs": 403.1779980000065,
+              "readMs": 7.953710000001593,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 410.7090419999986,
+              "firstResultMs": 337.87954199999876,
+              "analysisMs": 397.82337600000756,
+              "readMs": 11.700998000003892,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 409.2247079999979,
+              "firstResultMs": 336.5921249999992,
+              "analysisMs": 396.9389159999919,
+              "readMs": 11.073168000013538,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 406.85816700000214,
+              "firstResultMs": 336.5629590000026,
+              "analysisMs": 396.58887599999434,
+              "readMs": 9.104999999999563,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 398.9996250000004,
+              "firstResultMs": 325.90758300000016,
+              "analysisMs": 386.377583999998,
+              "readMs": 11.414458999999624,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 416.22425000000294,
+              "firstResultMs": 340.18645800000013,
+              "analysisMs": 406.36649999998554,
+              "readMs": 8.734955999989324,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 412.0374579999989,
+              "firstResultMs": 342.0483329999988,
+              "analysisMs": 401.7086659999695,
+              "readMs": 9.28754299999855,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 413.0255000000034,
+              "firstResultMs": 342.2427080000052,
+              "analysisMs": 402.0431250000038,
+              "readMs": 9.781873000007181,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 415.6771660000013,
+              "firstResultMs": 341.13937499999884,
+              "analysisMs": 404.33479499998793,
+              "readMs": 10.229292000018177,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 415.333584,
+              "firstResultMs": 343.9744589999973,
+              "analysisMs": 404.34379199999967,
+              "readMs": 9.840293000008387,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 419.1646249999976,
+              "firstResultMs": 346.0883329999997,
+              "analysisMs": 405.41283199997997,
+              "readMs": 12.377499000016542,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 413.2876249999972,
+              "firstResultMs": 340.1571249999979,
+              "analysisMs": 401.04258400000253,
+              "readMs": 11.011208000025363,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 413.0011250000025,
+              "firstResultMs": 341.5138750000042,
+              "analysisMs": 401.8738749999902,
+              "readMs": 9.60924899996462,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 419.2505830000009,
+              "firstResultMs": 345.2915409999987,
+              "analysisMs": 405.64154299998336,
+              "readMs": 12.430083999999624,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 416.5883329999997,
+              "firstResultMs": 339.9697079999969,
+              "analysisMs": 404.0352499999717,
+              "readMs": 11.400167999992846,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 414.8562499999971,
+              "firstResultMs": 344.887917,
+              "analysisMs": 405.3618750000096,
+              "readMs": 8.294082999993407,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 412.8312500000029,
+              "firstResultMs": 341.7690419999999,
+              "analysisMs": 401.6490830000039,
+              "readMs": 9.978916000000027,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            }
+          ],
+          "rust": [
+            {
+              "elapsedMs": 358.98975000000064,
+              "firstResultMs": 7.874084000002767,
+              "analysisMs": 352.21383400000195,
+              "readMs": 6.462920000001759,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 365.28775000000314,
+              "firstResultMs": 7.371667000003072,
+              "analysisMs": 358.45995799999946,
+              "readMs": 6.519543000005797,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 355.5281670000004,
+              "firstResultMs": 8.358041999999841,
+              "analysisMs": 349.56224899999506,
+              "readMs": 5.598748000000342,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 362.32066699999996,
+              "firstResultMs": 7.312167000000045,
+              "analysisMs": 355.30074900000545,
+              "readMs": 6.719831000009435,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 366.1780839999992,
+              "firstResultMs": 7.942417000002024,
+              "analysisMs": 358.9482930000013,
+              "readMs": 6.917498999991949,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 365.1289170000018,
+              "firstResultMs": 8.02100000000064,
+              "analysisMs": 359.0367880000049,
+              "readMs": 5.717291000004479,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 356.6606670000001,
+              "firstResultMs": 8.086167000001296,
+              "analysisMs": 350.99966699999277,
+              "readMs": 5.3414169999887235,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 376.3917500000025,
+              "firstResultMs": 8.11737500000163,
+              "analysisMs": 370.3880379999864,
+              "readMs": 5.660957999996754,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 365.9030000000057,
+              "firstResultMs": 7.843292000005022,
+              "analysisMs": 357.18995899998845,
+              "readMs": 8.301208999982919,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 360.8138749999998,
+              "firstResultMs": 7.846167000003334,
+              "analysisMs": 354.9794180000172,
+              "readMs": 5.464624999993248,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 352.377542000002,
+              "firstResultMs": 8.141417000006186,
+              "analysisMs": 346.6027930000055,
+              "readMs": 5.409919000012451,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 366.7051670000001,
+              "firstResultMs": 10.048541999996814,
+              "analysisMs": 357.9552499999845,
+              "readMs": 8.397332999986247,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 359.6723750000019,
+              "firstResultMs": 7.993207999999868,
+              "analysisMs": 353.845542999974,
+              "readMs": 5.507002000005741,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 366.7859160000007,
+              "firstResultMs": 7.9913329999981215,
+              "analysisMs": 360.7094999999972,
+              "readMs": 5.659086999978172,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 368.9878329999992,
+              "firstResultMs": 8.214082999998936,
+              "analysisMs": 362.5739589999939,
+              "readMs": 5.931707000003371,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 362.60058299999946,
+              "firstResultMs": 23.29170800000429,
+              "analysisMs": 355.2739969999893,
+              "readMs": 6.717710000004445,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 368.57737500000076,
+              "firstResultMs": 7.936375000004773,
+              "analysisMs": 362.4818749999904,
+              "readMs": 5.692416999998386,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 363.39666600000055,
+              "firstResultMs": 7.225916000003053,
+              "analysisMs": 355.208707999991,
+              "readMs": 7.830083999971976,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 368.9993340000001,
+              "firstResultMs": 8.366958999999042,
+              "analysisMs": 363.08225000000675,
+              "readMs": 5.531044000017573,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 366.23329199999716,
+              "firstResultMs": 7.989291999998386,
+              "analysisMs": 359.6909170000072,
+              "readMs": 6.062416999964626,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            }
+          ]
+        },
+        "warm": {
+          "typescript": [
+            {
+              "elapsedMs": 26.299374999995052,
+              "firstResultMs": 0.9981249999982538,
+              "analysisMs": 20.196246999999858,
+              "readMs": 5.7749170000024606,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 26.715875000001688,
+              "firstResultMs": 0.797208000003593,
+              "analysisMs": 19.27804300004209,
+              "readMs": 7.167249999991327,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 23.262500000004366,
+              "firstResultMs": 0.7761250000039581,
+              "analysisMs": 17.08320700002514,
+              "readMs": 5.92929200000799,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 24.632417000000714,
+              "firstResultMs": 0.6931669999976293,
+              "analysisMs": 17.157790000019304,
+              "readMs": 7.079997999993793,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 22.74791600000026,
+              "firstResultMs": 0.6615830000009737,
+              "analysisMs": 16.207833000007668,
+              "readMs": 6.277044000009482,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 24.240333000001556,
+              "firstResultMs": 0.7341670000023441,
+              "analysisMs": 16.94387599999027,
+              "readMs": 6.997999999977765,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 22.862166999999317,
+              "firstResultMs": 0.6826250000012806,
+              "analysisMs": 15.803252000012435,
+              "readMs": 6.778002000006381,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 21.781792000001587,
+              "firstResultMs": 1.070832999997947,
+              "analysisMs": 15.857582999997248,
+              "readMs": 5.66829300000245,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 21.147124999995867,
+              "firstResultMs": 0.7481249999982538,
+              "analysisMs": 14.813878000008117,
+              "readMs": 6.052917999986676,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 20.47920900000463,
+              "firstResultMs": 0.6167920000007143,
+              "analysisMs": 14.626912999970955,
+              "readMs": 5.613082000018039,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 20.145750000003318,
+              "firstResultMs": 0.7052919999987353,
+              "analysisMs": 13.964497999986634,
+              "readMs": 5.964041999992332,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 20.842334000000847,
+              "firstResultMs": 0.8533339999994496,
+              "analysisMs": 14.218958000012208,
+              "readMs": 6.376292999993893,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 20.22137500000099,
+              "firstResultMs": 0.7834999999977299,
+              "analysisMs": 14.088334999985818,
+              "readMs": 5.897419000000809,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 18.086374999998952,
+              "firstResultMs": 0.5984169999937876,
+              "analysisMs": 13.173124999993888,
+              "readMs": 4.74220699997386,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 17.433375000000524,
+              "firstResultMs": 0.46674999999959255,
+              "analysisMs": 12.425875000015367,
+              "readMs": 4.846915000016452,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 20.496334000003117,
+              "firstResultMs": 0.5314169999983278,
+              "analysisMs": 14.132416999986162,
+              "readMs": 6.115336000002571,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 18.659458000001905,
+              "firstResultMs": 0.6473330000007991,
+              "analysisMs": 12.856292999989819,
+              "readMs": 5.6265000000130385,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 18.013417000001937,
+              "firstResultMs": 0.5332500000004075,
+              "analysisMs": 12.813168000007863,
+              "readMs": 5.010710999980802,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 19.54933300000266,
+              "firstResultMs": 0.6564580000049318,
+              "analysisMs": 13.337582999993174,
+              "readMs": 5.98708199999237,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 18.564665999998397,
+              "firstResultMs": 0.5675409999967087,
+              "analysisMs": 13.042456999988644,
+              "readMs": 5.327164999995148,
+              "nativeDocuments": 0,
+              "fallbackDocuments": 22,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            }
+          ],
+          "rust": [
+            {
+              "elapsedMs": 12.87999999999738,
+              "firstResultMs": 0.43699999999807915,
+              "analysisMs": 7.144334000033268,
+              "readMs": 5.379083000021637,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 11.200333000000683,
+              "firstResultMs": 0.541958000001614,
+              "analysisMs": 5.929375000006985,
+              "readMs": 4.99983599998086,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 10.703792000000249,
+              "firstResultMs": 0.40479200000118,
+              "analysisMs": 5.896459000003233,
+              "readMs": 4.543209000003117,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 10.653082999997423,
+              "firstResultMs": 0.35541599999851314,
+              "analysisMs": 5.8256250000267755,
+              "readMs": 4.575416000006953,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 10.915458000003127,
+              "firstResultMs": 0.6541660000002594,
+              "analysisMs": 5.844456000013452,
+              "readMs": 4.8045880000063335,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 10.904083000001265,
+              "firstResultMs": 0.35900000000401633,
+              "analysisMs": 5.547333999995317,
+              "readMs": 5.093249999990803,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 13.736958000001323,
+              "firstResultMs": 1.2871250000025611,
+              "analysisMs": 6.385333000027458,
+              "readMs": 7.0997929999939515,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 13.327500000006694,
+              "firstResultMs": 0.49112500000046566,
+              "analysisMs": 5.918920000018261,
+              "readMs": 7.176668000000063,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 10.997082999994745,
+              "firstResultMs": 0.5562499999941792,
+              "analysisMs": 5.453544999974838,
+              "readMs": 5.350458999993862,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 9.856416000002355,
+              "firstResultMs": 0.4603330000027199,
+              "analysisMs": 4.786457999965933,
+              "readMs": 4.864086999979918,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 10.180999999996857,
+              "firstResultMs": 0.3972499999945285,
+              "analysisMs": 5.277169000022695,
+              "readMs": 4.703129999994417,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 9.534875000004831,
+              "firstResultMs": 0.3485000000000582,
+              "analysisMs": 4.966207999983453,
+              "readMs": 4.36124999999447,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 11.367583999999624,
+              "firstResultMs": 0.5804169999973965,
+              "analysisMs": 5.4337500000110595,
+              "readMs": 5.787956999993185,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 9.152624999995169,
+              "firstResultMs": 0.3669999999983702,
+              "analysisMs": 4.712537000006705,
+              "readMs": 4.24108399997931,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 9.278375000001688,
+              "firstResultMs": 0.35883299999841256,
+              "analysisMs": 4.778999000001932,
+              "readMs": 4.29783899999893,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 9.96600000000035,
+              "firstResultMs": 0.40445899999758694,
+              "analysisMs": 4.462666999999783,
+              "readMs": 5.328626000024087,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 9.845166999999492,
+              "firstResultMs": 0.6661249999961001,
+              "analysisMs": 4.754873999991105,
+              "readMs": 4.8495000000039,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 9.179832999994687,
+              "firstResultMs": 0.36675000000104774,
+              "analysisMs": 4.635083000001032,
+              "readMs": 4.35604200000671,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 9.21320900000137,
+              "firstResultMs": 0.5103339999986929,
+              "analysisMs": 4.630831999980728,
+              "readMs": 4.380788000002212,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            },
+            {
+              "elapsedMs": 8.711332999999286,
+              "firstResultMs": 0.37120799999684095,
+              "analysisMs": 4.2350420000220765,
+              "readMs": 4.2919980000078795,
+              "nativeDocuments": 21,
+              "fallbackDocuments": 1,
+              "resultHash": "0500ca5777faff2a976a0e7f4efa37ea5d584b741cb10eaa08de2e80893befb7"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

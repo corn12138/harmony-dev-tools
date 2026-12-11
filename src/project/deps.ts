@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { KNOWN_PACKAGES, analyzeDependencies } from './ohpmInsight';
+import { isSafeOhpmPackageName } from '../utils/security';
 import { getPreferredWorkspaceFolder } from '../utils/workspace';
 
 interface DepAction extends vscode.QuickPickItem {
@@ -172,6 +173,11 @@ async function addDependency(rootUri: vscode.Uri): Promise<void> {
     packageName = input;
   } else {
     packageName = pick.label;
+  }
+
+  if (!isSafeOhpmPackageName(packageName)) {
+    vscode.window.showWarningMessage(`Blocked unsafe package name: ${packageName}`);
+    return;
   }
 
   const terminal = vscode.window.createTerminal({ name: 'OHPM', cwd: rootUri.fsPath });

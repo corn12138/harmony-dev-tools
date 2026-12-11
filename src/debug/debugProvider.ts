@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { spawn } from 'child_process';
 import { readBundleName, readEntryAbility } from '../utils/projectMetadata';
 import { buildHdcTargetArgs, execHdc } from '../utils/hdc';
+import { quoteShellArg } from '../utils/shell';
 import { getPreferredWorkspaceFolder } from '../utils/workspace';
 import { chooseAutoDevice, getActiveDeviceId, getConnectedDeviceState } from '../device/devices';
 
@@ -36,6 +37,10 @@ export class HarmonyDebugConfigProvider implements vscode.DebugConfigurationProv
     config.bundleName = config.bundleName || '';
     config.abilityName = config.abilityName || 'EntryAbility';
     config.debugPort = config.debugPort || 9230;
+
+    if (!vscode.workspace.isTrusted) {
+      return config;
+    }
 
     if (!config.deviceId) {
       const state = await getConnectedDeviceState();
@@ -115,6 +120,11 @@ class HarmonyDebugAdapter implements vscode.DebugAdapter {
   }
 
   private async handleLaunch(reqSeq: number): Promise<void> {
+    if (!vscode.workspace.isTrusted) {
+      this.sendErrorResponse(reqSeq, 'launch', 'Restricted Mode blocks debug launch until the workspace is trusted.');
+      return;
+    }
+
     const port = this.config.debugPort || 9230;
     const deviceId = this.config.deviceId || '';
     const targetArgs = buildHdcTargetArgs(deviceId);
@@ -152,8 +162,10 @@ class HarmonyDebugAdapter implements vscode.DebugAdapter {
 
       // Step 3: Launch app in debug mode
       this.sendEvent('output', { category: 'console', output: 'Launching app in debug mode...\n' });
+      const safeAbility = quoteShellArg(abilityName);
+      const safeBundle = quoteShellArg(bundleName);
       await execHdc(
-        [...targetArgs, 'shell', `aa start -a ${abilityName} -b ${bundleName} -D`],
+        [...targetArgs, 'shell', `aa start -a ${safeAbility} -b ${safeBundle} -D`],
         { timeout: 10_000 }
       );
 

@@ -5,6 +5,7 @@ import { createHash } from 'crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   assertRealSmokeHvigorBootstrapReady,
+  probeRealSmokeSdkReady,
   collectSigningCandidates,
   ensureRealSmokeHvigorBootstrapReady,
   ensureRealSmokeSdkProbeReady,
@@ -478,5 +479,21 @@ describe('real smoke setup', () => {
     expect(resolveRealSmokeHdcPath(hmsHome)).toBe(
       path.join(openHarmonyHome, 'toolchains', process.platform === 'win32' ? 'hdc.exe' : 'hdc'),
     );
+  });
+});
+
+
+describe('G0 SDK probe failure boundaries', () => {
+  it('does not treat a killed probe as SDK readiness', async () => {
+    const result = await probeRealSmokeSdkReady('/tmp/probe', { sdkHome: '/sdk',
+      runner: () => ({ exitCode: null, stdout: '', stderr: '', errorMessage: 'ETIMEDOUT' }) });
+    expect(result.ok).toBe(false);
+    expect(result.kind).toBe('toolExecutionFailed');
+  });
+  it('separates dependency installation failures from SDK corruption', async () => {
+    const result = await probeRealSmokeSdkReady('/tmp/probe', { sdkHome: '/sdk',
+      runner: () => ({ exitCode: 1, stdout: 'Error: pnpm install execute failed.', stderr: '' }) });
+    expect(result.ok).toBe(false);
+    expect(result.kind).toBe('dependencyInstallFailed');
   });
 });

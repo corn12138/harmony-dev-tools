@@ -1,0 +1,3547 @@
+{
+  "date": "2026-10-26",
+  "platform": "darwin-arm64",
+  "node": "v24.12.0",
+  "gitHead": "5ebee6df18ac8702dbc85c86445c6a8b4899c5a7",
+  "sourceState": "uncommitted working tree; immutable pre-change snapshot",
+  "methodology": {
+    "scope": "Production ResourceIndexer/FileTracker and analysis engines with a Node filesystem/watch adapter; not a VS Code host benchmark.",
+    "ordering": "Alternating TS/Rust and Rust/TS for each sample; distinct engine/index caches per backend.",
+    "filesystem": "Actual glob discovery and file reads; OS file cache is not flushed. Cold means fresh indexers and Rust process, not cold disk.",
+    "changes": "Resource edits and create/delete are in-memory overlays; original project files are never written.",
+    "activeWork": "From first observed filesystem/analysis call to index publication; excludes the preceding debounce wait, not a CPU-only metric.",
+    "memory": "Node RSS/heap sampled every 2ms and at operation boundaries in one process; excludes native child RSS and does not attribute shared heap precisely.",
+    "timing": "Observer phase spans can overlap. Response wait includes native computation, pipes and scheduling; do not add all spans.",
+    "observer": "Disabled for primary comparisons by default. Use --observe-native only for separate phase diagnostics; older clients may not support it.",
+    "correctness": "Each sample checked against a full-discovery oracle using the existing TypeScript pure parser/classifier; resource/source fingerprints checked before and after. This is independent of the incremental index path, not an independent language-semantics implementation."
+  },
+  "roundOrder": [
+    "before",
+    "after",
+    "after",
+    "before"
+  ],
+  "projects": [
+    {
+      "name": "StarMotionIsland",
+      "inventory": {
+        "sourceAndElementFiles": 167,
+        "sourceAndElementBytes": 440450,
+        "elementFiles": 4,
+        "elementBytes": 876,
+        "sha256": "4be05e5d308f79a69756b9e01e4e7e4ddae4e08c8f90ee628f0e8bed779c2803"
+      },
+      "unchangedInputs": true,
+      "scenarios": {
+        "coldStartAndFullIndex": {
+          "before": {
+            "typescript": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 55.575,
+                "p95": 98.588
+              },
+              "activeWorkMs": {
+                "p50": 55.538,
+                "p95": 98.101
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 9.963,
+                "p95": 23.796
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "readBytes": {
+                  "p50": 876,
+                  "p95": 876
+                },
+                "searchMs": {
+                  "p50": 92.324,
+                  "p95": 124.186
+                },
+                "readMs": {
+                  "p50": 15.126,
+                  "p95": 29.031
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "analysisPaths": {
+                  "p50": 183,
+                  "p95": 183
+                },
+                "analysisMs": {
+                  "p50": 0.908,
+                  "p95": 2.032
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb"
+              ],
+              "sampledSharedNodeRssMaxBytes": 147996672
+            },
+            "rust": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 60.511,
+                "p95": 83.627
+              },
+              "activeWorkMs": {
+                "p50": 60.458,
+                "p95": 83.586
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 9.109,
+                "p95": 14.305
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "readBytes": {
+                  "p50": 876,
+                  "p95": 876
+                },
+                "searchMs": {
+                  "p50": 85.967,
+                  "p95": 115.682
+                },
+                "readMs": {
+                  "p50": 12.444,
+                  "p95": 30.059
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "analysisPaths": {
+                  "p50": 183,
+                  "p95": 183
+                },
+                "analysisMs": {
+                  "p50": 11.823,
+                  "p95": 22.522
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb"
+              ],
+              "sampledSharedNodeRssMaxBytes": 171900928
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 50.717,
+                "p95": 98.217
+              },
+              "activeWorkMs": {
+                "p50": 50.659,
+                "p95": 97.364
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 9.511,
+                "p95": 19.318
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "readBytes": {
+                  "p50": 876,
+                  "p95": 876
+                },
+                "searchMs": {
+                  "p50": 89.65,
+                  "p95": 137.034
+                },
+                "readMs": {
+                  "p50": 3.917,
+                  "p95": 6.337
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "analysisPaths": {
+                  "p50": 183,
+                  "p95": 183
+                },
+                "analysisMs": {
+                  "p50": 0.827,
+                  "p95": 1.94
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb"
+              ],
+              "sampledSharedNodeRssMaxBytes": 146243584
+            },
+            "rust": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 55.31,
+                "p95": 67.783
+              },
+              "activeWorkMs": {
+                "p50": 55.248,
+                "p95": 67.708
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 9.473,
+                "p95": 12.206
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "readBytes": {
+                  "p50": 876,
+                  "p95": 876
+                },
+                "searchMs": {
+                  "p50": 88.111,
+                  "p95": 103.864
+                },
+                "readMs": {
+                  "p50": 4.349,
+                  "p95": 9.017
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "analysisPaths": {
+                  "p50": 183,
+                  "p95": 183
+                },
+                "analysisMs": {
+                  "p50": 11.05,
+                  "p95": 15.57
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb"
+              ],
+              "sampledSharedNodeRssMaxBytes": 162234368
+            }
+          },
+          "allResultsEquivalent": true
+        },
+        "forcedFullRebuild": {
+          "before": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 47.872,
+                "p95": 112.325
+              },
+              "activeWorkMs": {
+                "p50": 47.837,
+                "p95": 112.266
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 8.792,
+                "p95": 18.77
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "readBytes": {
+                  "p50": 876,
+                  "p95": 876
+                },
+                "searchMs": {
+                  "p50": 79.015,
+                  "p95": 170.174
+                },
+                "readMs": {
+                  "p50": 10.543,
+                  "p95": 24.173
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "analysisPaths": {
+                  "p50": 183,
+                  "p95": 183
+                },
+                "analysisMs": {
+                  "p50": 0.718,
+                  "p95": 1.735
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb"
+              ],
+              "sampledSharedNodeRssMaxBytes": 215580672
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 51.328,
+                "p95": 93.419
+              },
+              "activeWorkMs": {
+                "p50": 51.098,
+                "p95": 93.357
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 7.983,
+                "p95": 32.681
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "readBytes": {
+                  "p50": 876,
+                  "p95": 876
+                },
+                "searchMs": {
+                  "p50": 79.478,
+                  "p95": 158.25
+                },
+                "readMs": {
+                  "p50": 11.15,
+                  "p95": 24.479
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "analysisPaths": {
+                  "p50": 183,
+                  "p95": 183
+                },
+                "analysisMs": {
+                  "p50": 2.902,
+                  "p95": 4.612
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb"
+              ],
+              "sampledSharedNodeRssMaxBytes": 215056384
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 42.749,
+                "p95": 48.782
+              },
+              "activeWorkMs": {
+                "p50": 42.701,
+                "p95": 48.727
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 8.397,
+                "p95": 10.538
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "readBytes": {
+                  "p50": 876,
+                  "p95": 876
+                },
+                "searchMs": {
+                  "p50": 73.567,
+                  "p95": 85.518
+                },
+                "readMs": {
+                  "p50": 3.319,
+                  "p95": 5.779
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "analysisPaths": {
+                  "p50": 183,
+                  "p95": 183
+                },
+                "analysisMs": {
+                  "p50": 0.718,
+                  "p95": 0.83
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb"
+              ],
+              "sampledSharedNodeRssMaxBytes": 220545024
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 43.649,
+                "p95": 49.261
+              },
+              "activeWorkMs": {
+                "p50": 43.59,
+                "p95": 49.204
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 7.873,
+                "p95": 10.01
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "readBytes": {
+                  "p50": 876,
+                  "p95": 876
+                },
+                "searchMs": {
+                  "p50": 75.591,
+                  "p95": 84.619
+                },
+                "readMs": {
+                  "p50": 3.501,
+                  "p95": 5.64
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "analysisPaths": {
+                  "p50": 183,
+                  "p95": 183
+                },
+                "analysisMs": {
+                  "p50": 2.386,
+                  "p95": 3.787
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb"
+              ],
+              "sampledSharedNodeRssMaxBytes": 220528640
+            }
+          },
+          "allResultsEquivalent": true
+        },
+        "resourceContentChange": {
+          "before": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 214.638,
+                "p95": 226.063
+              },
+              "activeWorkMs": {
+                "p50": 13.97,
+                "p95": 24.823
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.655,
+                "p95": 10.806
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 3,
+                  "p95": 3
+                },
+                "readCalls": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "readBytes": {
+                  "p50": 892,
+                  "p95": 893
+                },
+                "searchMs": {
+                  "p50": 12.734,
+                  "p95": 23.327
+                },
+                "readMs": {
+                  "p50": 1.021,
+                  "p95": 1.739
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.076,
+                  "p95": 0.082
+                }
+              },
+              "resultHashes": [
+                "4f93548623bb99c787ac3d1c3031f3febb06e777c46427d3f18a287c80988280",
+                "5570478c15227efa9214d94a3621d37aaef47fe849aa6c181a3c8287ec3bfda2",
+                "5652019db4fc1b87eeea5a361303d11a24e245c83b85fa91279d528e0b556d08",
+                "78f8ab057a8a623c18d0e8939d7b162d040fd1d54c8c0d1de4b722578c1e2265",
+                "8b536d075edaa80045864a9cf9681f266fdc874e7379208c387340ff20cd75e8",
+                "a5f836eac893e350c96d44fc27ef76d7cfdaeffef79911a93dcc2489cc50ccf1",
+                "b61277c5b19a907be1e6ba3a55dae3a8cdfb4bb0e13c9e3d8cf61d4f781c9c45",
+                "bf30b46822469359a6a7c1006f0d11f687fda31627b4043f616881ef6f3f426b",
+                "cf3534f59691705d92950276886525691a624aaf667e07f687838bb25e36ef2a",
+                "dc02af0efb7875e4f83d942b55bf628576b8a7aab76be1a7cf862cb7a67bd141",
+                "dc6b06bd8d85d99db6f08f3e0120275e12b98d95a1ec4e2022eb6ac52cec24b7",
+                "fb0da0ece4c4e51003e3e697cc3394648eb649839c15155f2f1e337e75e0cab3"
+              ],
+              "sampledSharedNodeRssMaxBytes": 218251264
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 213.365,
+                "p95": 216.656
+              },
+              "activeWorkMs": {
+                "p50": 12.863,
+                "p95": 16.11
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.313,
+                "p95": 8.124
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 3,
+                  "p95": 3
+                },
+                "readCalls": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "readBytes": {
+                  "p50": 892,
+                  "p95": 893
+                },
+                "searchMs": {
+                  "p50": 10.791,
+                  "p95": 14.577
+                },
+                "readMs": {
+                  "p50": 0.878,
+                  "p95": 1.087
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 4,
+                  "p95": 4
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.53,
+                  "p95": 0.96
+                }
+              },
+              "resultHashes": [
+                "4f93548623bb99c787ac3d1c3031f3febb06e777c46427d3f18a287c80988280",
+                "5570478c15227efa9214d94a3621d37aaef47fe849aa6c181a3c8287ec3bfda2",
+                "5652019db4fc1b87eeea5a361303d11a24e245c83b85fa91279d528e0b556d08",
+                "78f8ab057a8a623c18d0e8939d7b162d040fd1d54c8c0d1de4b722578c1e2265",
+                "8b536d075edaa80045864a9cf9681f266fdc874e7379208c387340ff20cd75e8",
+                "a5f836eac893e350c96d44fc27ef76d7cfdaeffef79911a93dcc2489cc50ccf1",
+                "b61277c5b19a907be1e6ba3a55dae3a8cdfb4bb0e13c9e3d8cf61d4f781c9c45",
+                "bf30b46822469359a6a7c1006f0d11f687fda31627b4043f616881ef6f3f426b",
+                "cf3534f59691705d92950276886525691a624aaf667e07f687838bb25e36ef2a",
+                "dc02af0efb7875e4f83d942b55bf628576b8a7aab76be1a7cf862cb7a67bd141",
+                "dc6b06bd8d85d99db6f08f3e0120275e12b98d95a1ec4e2022eb6ac52cec24b7",
+                "fb0da0ece4c4e51003e3e697cc3394648eb649839c15155f2f1e337e75e0cab3"
+              ],
+              "sampledSharedNodeRssMaxBytes": 218251264
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 202.31,
+                "p95": 204.265
+              },
+              "activeWorkMs": {
+                "p50": 1.026,
+                "p95": 1.618
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.185,
+                "p95": 3.74
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 103,
+                  "p95": 104
+                },
+                "searchMs": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readMs": {
+                  "p50": 0.629,
+                  "p95": 1.032
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.055,
+                  "p95": 0.078
+                }
+              },
+              "resultHashes": [
+                "4f93548623bb99c787ac3d1c3031f3febb06e777c46427d3f18a287c80988280",
+                "5570478c15227efa9214d94a3621d37aaef47fe849aa6c181a3c8287ec3bfda2",
+                "5652019db4fc1b87eeea5a361303d11a24e245c83b85fa91279d528e0b556d08",
+                "78f8ab057a8a623c18d0e8939d7b162d040fd1d54c8c0d1de4b722578c1e2265",
+                "8b536d075edaa80045864a9cf9681f266fdc874e7379208c387340ff20cd75e8",
+                "a5f836eac893e350c96d44fc27ef76d7cfdaeffef79911a93dcc2489cc50ccf1",
+                "b61277c5b19a907be1e6ba3a55dae3a8cdfb4bb0e13c9e3d8cf61d4f781c9c45",
+                "bf30b46822469359a6a7c1006f0d11f687fda31627b4043f616881ef6f3f426b",
+                "cf3534f59691705d92950276886525691a624aaf667e07f687838bb25e36ef2a",
+                "dc02af0efb7875e4f83d942b55bf628576b8a7aab76be1a7cf862cb7a67bd141",
+                "dc6b06bd8d85d99db6f08f3e0120275e12b98d95a1ec4e2022eb6ac52cec24b7",
+                "fb0da0ece4c4e51003e3e697cc3394648eb649839c15155f2f1e337e75e0cab3"
+              ],
+              "sampledSharedNodeRssMaxBytes": 221233152
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 202.407,
+                "p95": 203.47
+              },
+              "activeWorkMs": {
+                "p50": 1.623,
+                "p95": 2.441
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.21,
+                "p95": 2.496
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 103,
+                  "p95": 104
+                },
+                "searchMs": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readMs": {
+                  "p50": 0.64,
+                  "p95": 0.994
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.506,
+                  "p95": 0.971
+                }
+              },
+              "resultHashes": [
+                "4f93548623bb99c787ac3d1c3031f3febb06e777c46427d3f18a287c80988280",
+                "5570478c15227efa9214d94a3621d37aaef47fe849aa6c181a3c8287ec3bfda2",
+                "5652019db4fc1b87eeea5a361303d11a24e245c83b85fa91279d528e0b556d08",
+                "78f8ab057a8a623c18d0e8939d7b162d040fd1d54c8c0d1de4b722578c1e2265",
+                "8b536d075edaa80045864a9cf9681f266fdc874e7379208c387340ff20cd75e8",
+                "a5f836eac893e350c96d44fc27ef76d7cfdaeffef79911a93dcc2489cc50ccf1",
+                "b61277c5b19a907be1e6ba3a55dae3a8cdfb4bb0e13c9e3d8cf61d4f781c9c45",
+                "bf30b46822469359a6a7c1006f0d11f687fda31627b4043f616881ef6f3f426b",
+                "cf3534f59691705d92950276886525691a624aaf667e07f687838bb25e36ef2a",
+                "dc02af0efb7875e4f83d942b55bf628576b8a7aab76be1a7cf862cb7a67bd141",
+                "dc6b06bd8d85d99db6f08f3e0120275e12b98d95a1ec4e2022eb6ac52cec24b7",
+                "fb0da0ece4c4e51003e3e697cc3394648eb649839c15155f2f1e337e75e0cab3"
+              ],
+              "sampledSharedNodeRssMaxBytes": 221233152
+            }
+          },
+          "allResultsEquivalent": true
+        },
+        "resourceCreateDelete": {
+          "before": {
+            "typescript": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 244.625,
+                "p95": 254.416
+              },
+              "activeWorkMs": {
+                "p50": 44.048,
+                "p95": 52.746
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 6.737,
+                "p95": 12.327
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 939,
+                  "p95": 939
+                },
+                "searchMs": {
+                  "p50": 71.094,
+                  "p95": 86.787
+                },
+                "readMs": {
+                  "p50": 10.583,
+                  "p95": 21.224
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 184,
+                  "p95": 184
+                },
+                "analysisMs": {
+                  "p50": 0.762,
+                  "p95": 1.16
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb",
+                "6d039286f20b5eb0264b8f2149666d4ab88c6e56d0f641c830985658fe920084"
+              ],
+              "sampledSharedNodeRssMaxBytes": 222478336
+            },
+            "rust": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 245.673,
+                "p95": 261.047
+              },
+              "activeWorkMs": {
+                "p50": 45.415,
+                "p95": 59.793
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 6.77,
+                "p95": 10.624
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 939,
+                  "p95": 939
+                },
+                "searchMs": {
+                  "p50": 70.982,
+                  "p95": 90.167
+                },
+                "readMs": {
+                  "p50": 11.327,
+                  "p95": 23.952
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 184,
+                  "p95": 184
+                },
+                "analysisMs": {
+                  "p50": 2.912,
+                  "p95": 3.989
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb",
+                "6d039286f20b5eb0264b8f2149666d4ab88c6e56d0f641c830985658fe920084"
+              ],
+              "sampledSharedNodeRssMaxBytes": 221364224
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 246.036,
+                "p95": 263.89
+              },
+              "activeWorkMs": {
+                "p50": 45.672,
+                "p95": 63.295
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 6.788,
+                "p95": 15.9
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 63,
+                  "p95": 63
+                },
+                "searchMs": {
+                  "p50": 78.552,
+                  "p95": 115.745
+                },
+                "readMs": {
+                  "p50": 0.006,
+                  "p95": 0.012
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 184,
+                  "p95": 184
+                },
+                "analysisMs": {
+                  "p50": 0.702,
+                  "p95": 1.098
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb",
+                "6d039286f20b5eb0264b8f2149666d4ab88c6e56d0f641c830985658fe920084"
+              ],
+              "sampledSharedNodeRssMaxBytes": 224362496
+            },
+            "rust": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 245.863,
+                "p95": 265.537
+              },
+              "activeWorkMs": {
+                "p50": 45.366,
+                "p95": 64.603
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 7.204,
+                "p95": 14.617
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 63,
+                  "p95": 63
+                },
+                "searchMs": {
+                  "p50": 76.48,
+                  "p95": 108.349
+                },
+                "readMs": {
+                  "p50": 0.006,
+                  "p95": 0.011
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 184,
+                  "p95": 184
+                },
+                "analysisMs": {
+                  "p50": 1.898,
+                  "p95": 4.137
+                }
+              },
+              "resultHashes": [
+                "5c97717e2c29168b2f4faf1753aeb04cc4957f960c7cb116c344f8b2dc51fdfb",
+                "6d039286f20b5eb0264b8f2149666d4ab88c6e56d0f641c830985658fe920084"
+              ],
+              "sampledSharedNodeRssMaxBytes": 224100352
+            }
+          },
+          "allResultsEquivalent": true
+        }
+      }
+    },
+    {
+      "name": "vpn_demo-client-createProjects",
+      "inventory": {
+        "sourceAndElementFiles": 27,
+        "sourceAndElementBytes": 72425,
+        "elementFiles": 5,
+        "elementBytes": 2009,
+        "sha256": "764dbef6237da7b8f6e7b7a9128e3f4efa1c9eba7c1f9b098a4660f21f96651d"
+      },
+      "unchangedInputs": true,
+      "scenarios": {
+        "coldStartAndFullIndex": {
+          "before": {
+            "typescript": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 21.319,
+                "p95": 25.704
+              },
+              "activeWorkMs": {
+                "p50": 21.302,
+                "p95": 25.683
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 0.993,
+                "p95": 4.828
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 35.739,
+                  "p95": 44.625
+                },
+                "readMs": {
+                  "p50": 4.305,
+                  "p95": 5.347
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 39,
+                  "p95": 39
+                },
+                "analysisMs": {
+                  "p50": 0.247,
+                  "p95": 0.398
+                }
+              },
+              "resultHashes": [
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 223215616
+            },
+            "rust": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 27.884,
+                "p95": 32.149
+              },
+              "activeWorkMs": {
+                "p50": 27.827,
+                "p95": 32.128
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.661,
+                "p95": 3.52
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 39.818,
+                  "p95": 48.671
+                },
+                "readMs": {
+                  "p50": 3.839,
+                  "p95": 5.326
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 39,
+                  "p95": 39
+                },
+                "analysisMs": {
+                  "p50": 8.768,
+                  "p95": 13.825
+                }
+              },
+              "resultHashes": [
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 223215616
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 23.965,
+                "p95": 37.158
+              },
+              "activeWorkMs": {
+                "p50": 23.926,
+                "p95": 37.115
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.755,
+                "p95": 5.352
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 38.767,
+                  "p95": 60.414
+                },
+                "readMs": {
+                  "p50": 5.561,
+                  "p95": 11.663
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 39,
+                  "p95": 39
+                },
+                "analysisMs": {
+                  "p50": 0.215,
+                  "p95": 0.244
+                }
+              },
+              "resultHashes": [
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225132544
+            },
+            "rust": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 30.127,
+                "p95": 36.268
+              },
+              "activeWorkMs": {
+                "p50": 30.054,
+                "p95": 36.227
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 2.073,
+                "p95": 3.964
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 40.713,
+                  "p95": 53.928
+                },
+                "readMs": {
+                  "p50": 5.357,
+                  "p95": 8.339
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 39,
+                  "p95": 39
+                },
+                "analysisMs": {
+                  "p50": 12.96,
+                  "p95": 14.652
+                }
+              },
+              "resultHashes": [
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225165312
+            }
+          },
+          "allResultsEquivalent": true
+        },
+        "forcedFullRebuild": {
+          "before": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 21.301,
+                "p95": 30.908
+              },
+              "activeWorkMs": {
+                "p50": 21.276,
+                "p95": 30.883
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.177,
+                "p95": 2.534
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 35.693,
+                  "p95": 52.455
+                },
+                "readMs": {
+                  "p50": 4.128,
+                  "p95": 7.522
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 39,
+                  "p95": 39
+                },
+                "analysisMs": {
+                  "p50": 0.235,
+                  "p95": 0.278
+                }
+              },
+              "resultHashes": [
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 223494144
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 23.736,
+                "p95": 27.867
+              },
+              "activeWorkMs": {
+                "p50": 23.697,
+                "p95": 27.711
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.203,
+                "p95": 3.174
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 38.066,
+                  "p95": 45.011
+                },
+                "readMs": {
+                  "p50": 4.264,
+                  "p95": 6.249
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 39,
+                  "p95": 39
+                },
+                "analysisMs": {
+                  "p50": 1.642,
+                  "p95": 2.737
+                }
+              },
+              "resultHashes": [
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 223494144
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 22.966,
+                "p95": 27.583
+              },
+              "activeWorkMs": {
+                "p50": 22.927,
+                "p95": 27.546
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 0.974,
+                "p95": 2.126
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 37.872,
+                  "p95": 48.006
+                },
+                "readMs": {
+                  "p50": 5.073,
+                  "p95": 6.518
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 39,
+                  "p95": 39
+                },
+                "analysisMs": {
+                  "p50": 0.22,
+                  "p95": 0.297
+                }
+              },
+              "resultHashes": [
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225247232
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 22.536,
+                "p95": 46.703
+              },
+              "activeWorkMs": {
+                "p50": 22.489,
+                "p95": 46.621
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.071,
+                "p95": 12.255
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 35.898,
+                  "p95": 80.429
+                },
+                "readMs": {
+                  "p50": 5.461,
+                  "p95": 8.954
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 39,
+                  "p95": 39
+                },
+                "analysisMs": {
+                  "p50": 1.4,
+                  "p95": 3.134
+                }
+              },
+              "resultHashes": [
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225230848
+            }
+          },
+          "allResultsEquivalent": true
+        },
+        "resourceContentChange": {
+          "before": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 210.508,
+                "p95": 215.651
+              },
+              "activeWorkMs": {
+                "p50": 10.202,
+                "p95": 15.61
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.14,
+                "p95": 2.728
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 3,
+                  "p95": 3
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2017,
+                  "p95": 2018
+                },
+                "searchMs": {
+                  "p50": 8.636,
+                  "p95": 12.268
+                },
+                "readMs": {
+                  "p50": 1.174,
+                  "p95": 1.974
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.085,
+                  "p95": 0.239
+                }
+              },
+              "resultHashes": [
+                "00a0479d9bdecc704af594d979bdf9c60339cec8cd1813441720a9812dd6436d",
+                "2486d5e10fc4e5e01b8f3a5c2f55e76272c96ad797b4f41f5bd4787f4b043c7e",
+                "328254644b2d89843ddf28f8d8a36c7e64f96c0b00ad756522eca3ad86b5b14f",
+                "4423f289a1b8b8743376a16d27d30ebdaecc6723877637f169b00a48ad0822c3",
+                "588f302e989fed8eb78df2f26fea903562dfe3e51ee156d47287ebb5e4ade953",
+                "5c9197802d0d2d4b319b2cbd312e49526c2d1cd99e719528abf2bc893c81cfa9",
+                "96c00c28583e44e6251ed0294b6b6e65bc62dda5154eb90c112948bbd542ae12",
+                "d5f051b3aa2362db8048a4669cca49d46a8cc8f90fe4a2da9beccbb93d94a680",
+                "d62b2fbd8e38be9fb5c13e5ff4120f827946fa3998658519f274b821f09e920f",
+                "d975f0da2f6f1eeca3397313647ab119e238b3b85eaa42b2fed2031816155402",
+                "dcf5f118e943399252becdec9db9e519b28274e83c091460f1b5dcfe59667759",
+                "e6e5b2698e1077f9384fab328cff75bb76e47d8abdd18a9145b078cf11021f12"
+              ],
+              "sampledSharedNodeRssMaxBytes": 223641600
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 211.595,
+                "p95": 214.613
+              },
+              "activeWorkMs": {
+                "p50": 10.607,
+                "p95": 13.426
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.22,
+                "p95": 2.506
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 3,
+                  "p95": 3
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2017,
+                  "p95": 2018
+                },
+                "searchMs": {
+                  "p50": 8.437,
+                  "p95": 11.139
+                },
+                "readMs": {
+                  "p50": 1.22,
+                  "p95": 1.986
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.7,
+                  "p95": 0.978
+                }
+              },
+              "resultHashes": [
+                "00a0479d9bdecc704af594d979bdf9c60339cec8cd1813441720a9812dd6436d",
+                "2486d5e10fc4e5e01b8f3a5c2f55e76272c96ad797b4f41f5bd4787f4b043c7e",
+                "328254644b2d89843ddf28f8d8a36c7e64f96c0b00ad756522eca3ad86b5b14f",
+                "4423f289a1b8b8743376a16d27d30ebdaecc6723877637f169b00a48ad0822c3",
+                "588f302e989fed8eb78df2f26fea903562dfe3e51ee156d47287ebb5e4ade953",
+                "5c9197802d0d2d4b319b2cbd312e49526c2d1cd99e719528abf2bc893c81cfa9",
+                "96c00c28583e44e6251ed0294b6b6e65bc62dda5154eb90c112948bbd542ae12",
+                "d5f051b3aa2362db8048a4669cca49d46a8cc8f90fe4a2da9beccbb93d94a680",
+                "d62b2fbd8e38be9fb5c13e5ff4120f827946fa3998658519f274b821f09e920f",
+                "d975f0da2f6f1eeca3397313647ab119e238b3b85eaa42b2fed2031816155402",
+                "dcf5f118e943399252becdec9db9e519b28274e83c091460f1b5dcfe59667759",
+                "e6e5b2698e1077f9384fab328cff75bb76e47d8abdd18a9145b078cf11021f12"
+              ],
+              "sampledSharedNodeRssMaxBytes": 223641600
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 201.801,
+                "p95": 203.304
+              },
+              "activeWorkMs": {
+                "p50": 1.012,
+                "p95": 2.481
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 2.464,
+                "p95": 22.546
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 107,
+                  "p95": 108
+                },
+                "searchMs": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readMs": {
+                  "p50": 0.733,
+                  "p95": 1.045
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.063,
+                  "p95": 0.089
+                }
+              },
+              "resultHashes": [
+                "00a0479d9bdecc704af594d979bdf9c60339cec8cd1813441720a9812dd6436d",
+                "2486d5e10fc4e5e01b8f3a5c2f55e76272c96ad797b4f41f5bd4787f4b043c7e",
+                "328254644b2d89843ddf28f8d8a36c7e64f96c0b00ad756522eca3ad86b5b14f",
+                "4423f289a1b8b8743376a16d27d30ebdaecc6723877637f169b00a48ad0822c3",
+                "588f302e989fed8eb78df2f26fea903562dfe3e51ee156d47287ebb5e4ade953",
+                "5c9197802d0d2d4b319b2cbd312e49526c2d1cd99e719528abf2bc893c81cfa9",
+                "96c00c28583e44e6251ed0294b6b6e65bc62dda5154eb90c112948bbd542ae12",
+                "d5f051b3aa2362db8048a4669cca49d46a8cc8f90fe4a2da9beccbb93d94a680",
+                "d62b2fbd8e38be9fb5c13e5ff4120f827946fa3998658519f274b821f09e920f",
+                "d975f0da2f6f1eeca3397313647ab119e238b3b85eaa42b2fed2031816155402",
+                "dcf5f118e943399252becdec9db9e519b28274e83c091460f1b5dcfe59667759",
+                "e6e5b2698e1077f9384fab328cff75bb76e47d8abdd18a9145b078cf11021f12"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225312768
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 202.455,
+                "p95": 216.281
+              },
+              "activeWorkMs": {
+                "p50": 1.51,
+                "p95": 5.908
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.328,
+                "p95": 34.314
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 107,
+                  "p95": 108
+                },
+                "searchMs": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readMs": {
+                  "p50": 0.692,
+                  "p95": 4.653
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.483,
+                  "p95": 1.281
+                }
+              },
+              "resultHashes": [
+                "00a0479d9bdecc704af594d979bdf9c60339cec8cd1813441720a9812dd6436d",
+                "2486d5e10fc4e5e01b8f3a5c2f55e76272c96ad797b4f41f5bd4787f4b043c7e",
+                "328254644b2d89843ddf28f8d8a36c7e64f96c0b00ad756522eca3ad86b5b14f",
+                "4423f289a1b8b8743376a16d27d30ebdaecc6723877637f169b00a48ad0822c3",
+                "588f302e989fed8eb78df2f26fea903562dfe3e51ee156d47287ebb5e4ade953",
+                "5c9197802d0d2d4b319b2cbd312e49526c2d1cd99e719528abf2bc893c81cfa9",
+                "96c00c28583e44e6251ed0294b6b6e65bc62dda5154eb90c112948bbd542ae12",
+                "d5f051b3aa2362db8048a4669cca49d46a8cc8f90fe4a2da9beccbb93d94a680",
+                "d62b2fbd8e38be9fb5c13e5ff4120f827946fa3998658519f274b821f09e920f",
+                "d975f0da2f6f1eeca3397313647ab119e238b3b85eaa42b2fed2031816155402",
+                "dcf5f118e943399252becdec9db9e519b28274e83c091460f1b5dcfe59667759",
+                "e6e5b2698e1077f9384fab328cff75bb76e47d8abdd18a9145b078cf11021f12"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225312768
+            }
+          },
+          "allResultsEquivalent": true
+        },
+        "resourceCreateDelete": {
+          "before": {
+            "typescript": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 223.778,
+                "p95": 227.723
+              },
+              "activeWorkMs": {
+                "p50": 23.218,
+                "p95": 27.448
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.377,
+                "p95": 3.234
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 6,
+                  "p95": 6
+                },
+                "readBytes": {
+                  "p50": 2072,
+                  "p95": 2072
+                },
+                "searchMs": {
+                  "p50": 38.953,
+                  "p95": 44.45
+                },
+                "readMs": {
+                  "p50": 4.416,
+                  "p95": 8.049
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 6,
+                  "p95": 6
+                },
+                "analysisPaths": {
+                  "p50": 40,
+                  "p95": 40
+                },
+                "analysisMs": {
+                  "p50": 0.246,
+                  "p95": 0.315
+                }
+              },
+              "resultHashes": [
+                "77af90c58f7c192929592fd4f97bd5dcf71f1c0692cb851c5e24367c646410be",
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 224608256
+            },
+            "rust": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 224.709,
+                "p95": 229.723
+              },
+              "activeWorkMs": {
+                "p50": 24.139,
+                "p95": 29.494
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.504,
+                "p95": 4.504
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 6,
+                  "p95": 6
+                },
+                "readBytes": {
+                  "p50": 2072,
+                  "p95": 2072
+                },
+                "searchMs": {
+                  "p50": 39.382,
+                  "p95": 46.022
+                },
+                "readMs": {
+                  "p50": 4.212,
+                  "p95": 7.825
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 6,
+                  "p95": 6
+                },
+                "analysisPaths": {
+                  "p50": 40,
+                  "p95": 40
+                },
+                "analysisMs": {
+                  "p50": 1.72,
+                  "p95": 2.328
+                }
+              },
+              "resultHashes": [
+                "77af90c58f7c192929592fd4f97bd5dcf71f1c0692cb851c5e24367c646410be",
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 224608256
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 225.425,
+                "p95": 230.481
+              },
+              "activeWorkMs": {
+                "p50": 24.714,
+                "p95": 29.932
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.858,
+                "p95": 4.662
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 63,
+                  "p95": 63
+                },
+                "searchMs": {
+                  "p50": 40.117,
+                  "p95": 52.613
+                },
+                "readMs": {
+                  "p50": 0.006,
+                  "p95": 0.012
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 40,
+                  "p95": 40
+                },
+                "analysisMs": {
+                  "p50": 0.192,
+                  "p95": 0.267
+                }
+              },
+              "resultHashes": [
+                "77af90c58f7c192929592fd4f97bd5dcf71f1c0692cb851c5e24367c646410be",
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225427456
+            },
+            "rust": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 224.749,
+                "p95": 229.445
+              },
+              "activeWorkMs": {
+                "p50": 24.205,
+                "p95": 29.32
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.536,
+                "p95": 6.007
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 63,
+                  "p95": 63
+                },
+                "searchMs": {
+                  "p50": 39.484,
+                  "p95": 47.455
+                },
+                "readMs": {
+                  "p50": 0.006,
+                  "p95": 0.011
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 40,
+                  "p95": 40
+                },
+                "analysisMs": {
+                  "p50": 0.876,
+                  "p95": 1.413
+                }
+              },
+              "resultHashes": [
+                "77af90c58f7c192929592fd4f97bd5dcf71f1c0692cb851c5e24367c646410be",
+                "ed4d6e19e0ee3d923d68cf4315d318a032880cdee74e9d270e057330fa9a7ddf"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225427456
+            }
+          },
+          "allResultsEquivalent": true
+        }
+      }
+    },
+    {
+      "name": "vpn_demo-client-xingqu",
+      "inventory": {
+        "sourceAndElementFiles": 54,
+        "sourceAndElementBytes": 167066,
+        "elementFiles": 5,
+        "elementBytes": 2009,
+        "sha256": "19eb19ed75c63f9a251044dcfe1622d2fee7ac847e88a04e6099b0a95d03439f"
+      },
+      "unchangedInputs": true,
+      "scenarios": {
+        "coldStartAndFullIndex": {
+          "before": {
+            "typescript": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 80.012,
+                "p95": 94.906
+              },
+              "activeWorkMs": {
+                "p50": 79.992,
+                "p95": 94.874
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 2.978,
+                "p95": 4.992
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 142.317,
+                  "p95": 165.256
+                },
+                "readMs": {
+                  "p50": 10.137,
+                  "p95": 19.71
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 66,
+                  "p95": 66
+                },
+                "analysisMs": {
+                  "p50": 0.358,
+                  "p95": 0.507
+                }
+              },
+              "resultHashes": [
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 224854016
+            },
+            "rust": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 75.672,
+                "p95": 84.455
+              },
+              "activeWorkMs": {
+                "p50": 75.652,
+                "p95": 84.435
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 2.672,
+                "p95": 3.109
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 129.857,
+                  "p95": 144.361
+                },
+                "readMs": {
+                  "p50": 10.685,
+                  "p95": 12.902
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 66,
+                  "p95": 66
+                },
+                "analysisMs": {
+                  "p50": 10.875,
+                  "p95": 15.719
+                }
+              },
+              "resultHashes": [
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 224870400
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 78.475,
+                "p95": 83.634
+              },
+              "activeWorkMs": {
+                "p50": 78.432,
+                "p95": 83.592
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 3.51,
+                "p95": 5.429
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 140.764,
+                  "p95": 151.523
+                },
+                "readMs": {
+                  "p50": 8.886,
+                  "p95": 11.127
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 66,
+                  "p95": 66
+                },
+                "analysisMs": {
+                  "p50": 0.325,
+                  "p95": 0.684
+                }
+              },
+              "resultHashes": [
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 227803136
+            },
+            "rust": {
+              "samples": 10,
+              "elapsedMs": {
+                "p50": 78.387,
+                "p95": 89.49
+              },
+              "activeWorkMs": {
+                "p50": 78.325,
+                "p95": 89.458
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 3.562,
+                "p95": 5.233
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 131.109,
+                  "p95": 148.243
+                },
+                "readMs": {
+                  "p50": 7.745,
+                  "p95": 14.389
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 66,
+                  "p95": 66
+                },
+                "analysisMs": {
+                  "p50": 10.684,
+                  "p95": 18.722
+                }
+              },
+              "resultHashes": [
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 227803136
+            }
+          },
+          "allResultsEquivalent": true
+        },
+        "forcedFullRebuild": {
+          "before": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 73.657,
+                "p95": 90.476
+              },
+              "activeWorkMs": {
+                "p50": 73.624,
+                "p95": 90.418
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 2.827,
+                "p95": 6.977
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 127.111,
+                  "p95": 152.323
+                },
+                "readMs": {
+                  "p50": 10.024,
+                  "p95": 13.572
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 66,
+                  "p95": 66
+                },
+                "analysisMs": {
+                  "p50": 0.331,
+                  "p95": 0.514
+                }
+              },
+              "resultHashes": [
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225034240
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 73.012,
+                "p95": 80.223
+              },
+              "activeWorkMs": {
+                "p50": 72.979,
+                "p95": 80.198
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 2.434,
+                "p95": 5.088
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 127.821,
+                  "p95": 142.537
+                },
+                "readMs": {
+                  "p50": 9.879,
+                  "p95": 11.766
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 66,
+                  "p95": 66
+                },
+                "analysisMs": {
+                  "p50": 1.863,
+                  "p95": 2.321
+                }
+              },
+              "resultHashes": [
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225034240
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 73.039,
+                "p95": 82.889
+              },
+              "activeWorkMs": {
+                "p50": 72.944,
+                "p95": 82.845
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 2.869,
+                "p95": 5.99
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 131.336,
+                  "p95": 148.374
+                },
+                "readMs": {
+                  "p50": 8.95,
+                  "p95": 11.381
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 66,
+                  "p95": 66
+                },
+                "analysisMs": {
+                  "p50": 0.321,
+                  "p95": 0.398
+                }
+              },
+              "resultHashes": [
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 228294656
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 74.728,
+                "p95": 91.63
+              },
+              "activeWorkMs": {
+                "p50": 74.693,
+                "p95": 91.516
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 2.56,
+                "p95": 5.686
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2009,
+                  "p95": 2009
+                },
+                "searchMs": {
+                  "p50": 131.603,
+                  "p95": 163.464
+                },
+                "readMs": {
+                  "p50": 8.895,
+                  "p95": 11.257
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 66,
+                  "p95": 66
+                },
+                "analysisMs": {
+                  "p50": 1.801,
+                  "p95": 2.933
+                }
+              },
+              "resultHashes": [
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 228294656
+            }
+          },
+          "allResultsEquivalent": true
+        },
+        "resourceContentChange": {
+          "before": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 232.644,
+                "p95": 243.639
+              },
+              "activeWorkMs": {
+                "p50": 31.881,
+                "p95": 42.793
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.214,
+                "p95": 3.109
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 3,
+                  "p95": 3
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2017,
+                  "p95": 2018
+                },
+                "searchMs": {
+                  "p50": 29.609,
+                  "p95": 36.604
+                },
+                "readMs": {
+                  "p50": 1.507,
+                  "p95": 5.795
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.074,
+                  "p95": 0.093
+                }
+              },
+              "resultHashes": [
+                "01c3aaf3b62d12925dde789f44e16fafe2d9c6462a7c77a89c5fff6734b00e47",
+                "024e3b46827c7732ac7dbb90c5fd6442cc6c336762c3c7a825f7aa86840c0232",
+                "162fb493aa8ec9499ca87bc8c33b1c9f05edbd0588edd384d010b8e8dee601bf",
+                "19c41fd383d0f44fdbfee6e18c5f138264bf236e613b62cbab5976e502afe352",
+                "324657018d07600be363becd009b048d7a011d6f148c198b0924702384293f41",
+                "38ff418702cf5fe72f992717b54088a47f7050a625262e10116ee223d49c7860",
+                "3e0c8f9ef6ac4d6ecdd9d4aab75a857a151755fd0ec159fe0463fc8951d07b33",
+                "50273ed1dc05ed6eeb68ae22dfff6aab29523ca8dc85a64c828e4a985c7d184c",
+                "691e3ae3c743c5bb9f3820351f3721271b5b58d7f0213798510172c51a0b6e64",
+                "b40382a92b89381c98ba6e38d30079ea893d509ac8d04b59ae64ea27ee263ae3",
+                "c2dc2f4590c0fad210261ffbcc49fbbc14add87b47859c7814489fbc53c32ba7",
+                "ec6fc0cf614ab47e021028b10a889847e6aeccd83b357c9ee6b3d1881751376c"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225198080
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 233.837,
+                "p95": 240.972
+              },
+              "activeWorkMs": {
+                "p50": 33.116,
+                "p95": 40.856
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.243,
+                "p95": 2.061
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 3,
+                  "p95": 3
+                },
+                "readCalls": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "readBytes": {
+                  "p50": 2017,
+                  "p95": 2018
+                },
+                "searchMs": {
+                  "p50": 30.028,
+                  "p95": 35.952
+                },
+                "readMs": {
+                  "p50": 1.692,
+                  "p95": 3.515
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 5,
+                  "p95": 5
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.804,
+                  "p95": 0.983
+                }
+              },
+              "resultHashes": [
+                "01c3aaf3b62d12925dde789f44e16fafe2d9c6462a7c77a89c5fff6734b00e47",
+                "024e3b46827c7732ac7dbb90c5fd6442cc6c336762c3c7a825f7aa86840c0232",
+                "162fb493aa8ec9499ca87bc8c33b1c9f05edbd0588edd384d010b8e8dee601bf",
+                "19c41fd383d0f44fdbfee6e18c5f138264bf236e613b62cbab5976e502afe352",
+                "324657018d07600be363becd009b048d7a011d6f148c198b0924702384293f41",
+                "38ff418702cf5fe72f992717b54088a47f7050a625262e10116ee223d49c7860",
+                "3e0c8f9ef6ac4d6ecdd9d4aab75a857a151755fd0ec159fe0463fc8951d07b33",
+                "50273ed1dc05ed6eeb68ae22dfff6aab29523ca8dc85a64c828e4a985c7d184c",
+                "691e3ae3c743c5bb9f3820351f3721271b5b58d7f0213798510172c51a0b6e64",
+                "b40382a92b89381c98ba6e38d30079ea893d509ac8d04b59ae64ea27ee263ae3",
+                "c2dc2f4590c0fad210261ffbcc49fbbc14add87b47859c7814489fbc53c32ba7",
+                "ec6fc0cf614ab47e021028b10a889847e6aeccd83b357c9ee6b3d1881751376c"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225181696
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 201.511,
+                "p95": 202.29
+              },
+              "activeWorkMs": {
+                "p50": 0.881,
+                "p95": 1.17
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 0.971,
+                "p95": 1.93
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 107,
+                  "p95": 108
+                },
+                "searchMs": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readMs": {
+                  "p50": 0.622,
+                  "p95": 0.852
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.054,
+                  "p95": 0.066
+                }
+              },
+              "resultHashes": [
+                "01c3aaf3b62d12925dde789f44e16fafe2d9c6462a7c77a89c5fff6734b00e47",
+                "024e3b46827c7732ac7dbb90c5fd6442cc6c336762c3c7a825f7aa86840c0232",
+                "162fb493aa8ec9499ca87bc8c33b1c9f05edbd0588edd384d010b8e8dee601bf",
+                "19c41fd383d0f44fdbfee6e18c5f138264bf236e613b62cbab5976e502afe352",
+                "324657018d07600be363becd009b048d7a011d6f148c198b0924702384293f41",
+                "38ff418702cf5fe72f992717b54088a47f7050a625262e10116ee223d49c7860",
+                "3e0c8f9ef6ac4d6ecdd9d4aab75a857a151755fd0ec159fe0463fc8951d07b33",
+                "50273ed1dc05ed6eeb68ae22dfff6aab29523ca8dc85a64c828e4a985c7d184c",
+                "691e3ae3c743c5bb9f3820351f3721271b5b58d7f0213798510172c51a0b6e64",
+                "b40382a92b89381c98ba6e38d30079ea893d509ac8d04b59ae64ea27ee263ae3",
+                "c2dc2f4590c0fad210261ffbcc49fbbc14add87b47859c7814489fbc53c32ba7",
+                "ec6fc0cf614ab47e021028b10a889847e6aeccd83b357c9ee6b3d1881751376c"
+              ],
+              "sampledSharedNodeRssMaxBytes": 228311040
+            },
+            "rust": {
+              "samples": 24,
+              "elapsedMs": {
+                "p50": 202.374,
+                "p95": 204.968
+              },
+              "activeWorkMs": {
+                "p50": 1.33,
+                "p95": 2.173
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 1.182,
+                "p95": 3.51
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 107,
+                  "p95": 108
+                },
+                "searchMs": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "readMs": {
+                  "p50": 0.615,
+                  "p95": 0.981
+                },
+                "analysisCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 0,
+                  "p95": 0
+                },
+                "analysisMs": {
+                  "p50": 0.459,
+                  "p95": 0.921
+                }
+              },
+              "resultHashes": [
+                "01c3aaf3b62d12925dde789f44e16fafe2d9c6462a7c77a89c5fff6734b00e47",
+                "024e3b46827c7732ac7dbb90c5fd6442cc6c336762c3c7a825f7aa86840c0232",
+                "162fb493aa8ec9499ca87bc8c33b1c9f05edbd0588edd384d010b8e8dee601bf",
+                "19c41fd383d0f44fdbfee6e18c5f138264bf236e613b62cbab5976e502afe352",
+                "324657018d07600be363becd009b048d7a011d6f148c198b0924702384293f41",
+                "38ff418702cf5fe72f992717b54088a47f7050a625262e10116ee223d49c7860",
+                "3e0c8f9ef6ac4d6ecdd9d4aab75a857a151755fd0ec159fe0463fc8951d07b33",
+                "50273ed1dc05ed6eeb68ae22dfff6aab29523ca8dc85a64c828e4a985c7d184c",
+                "691e3ae3c743c5bb9f3820351f3721271b5b58d7f0213798510172c51a0b6e64",
+                "b40382a92b89381c98ba6e38d30079ea893d509ac8d04b59ae64ea27ee263ae3",
+                "c2dc2f4590c0fad210261ffbcc49fbbc14add87b47859c7814489fbc53c32ba7",
+                "ec6fc0cf614ab47e021028b10a889847e6aeccd83b357c9ee6b3d1881751376c"
+              ],
+              "sampledSharedNodeRssMaxBytes": 228311040
+            }
+          },
+          "allResultsEquivalent": true
+        },
+        "resourceCreateDelete": {
+          "before": {
+            "typescript": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 273.092,
+                "p95": 282.022
+              },
+              "activeWorkMs": {
+                "p50": 72.996,
+                "p95": 81.728
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 3.009,
+                "p95": 4.391
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 6,
+                  "p95": 6
+                },
+                "readBytes": {
+                  "p50": 2072,
+                  "p95": 2072
+                },
+                "searchMs": {
+                  "p50": 127.841,
+                  "p95": 146.574
+                },
+                "readMs": {
+                  "p50": 10.093,
+                  "p95": 12.369
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 6,
+                  "p95": 6
+                },
+                "analysisPaths": {
+                  "p50": 67,
+                  "p95": 67
+                },
+                "analysisMs": {
+                  "p50": 0.348,
+                  "p95": 0.461
+                }
+              },
+              "resultHashes": [
+                "453e46831f8d7ec23b9221c1852714942dd2230363ba0828df44d61b55056136",
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225296384
+            },
+            "rust": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 273.643,
+                "p95": 283.819
+              },
+              "activeWorkMs": {
+                "p50": 73.591,
+                "p95": 82.865
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 3.039,
+                "p95": 5.752
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 6,
+                  "p95": 6
+                },
+                "readBytes": {
+                  "p50": 2072,
+                  "p95": 2072
+                },
+                "searchMs": {
+                  "p50": 129.389,
+                  "p95": 146.528
+                },
+                "readMs": {
+                  "p50": 9.663,
+                  "p95": 12.093
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 6,
+                  "p95": 6
+                },
+                "analysisPaths": {
+                  "p50": 67,
+                  "p95": 67
+                },
+                "analysisMs": {
+                  "p50": 1.825,
+                  "p95": 2.516
+                }
+              },
+              "resultHashes": [
+                "453e46831f8d7ec23b9221c1852714942dd2230363ba0828df44d61b55056136",
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 225296384
+            }
+          },
+          "after": {
+            "typescript": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 275.472,
+                "p95": 292.176
+              },
+              "activeWorkMs": {
+                "p50": 74.717,
+                "p95": 92.005
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 3.666,
+                "p95": 5.664
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 63,
+                  "p95": 63
+                },
+                "searchMs": {
+                  "p50": 134.556,
+                  "p95": 159.307
+                },
+                "readMs": {
+                  "p50": 0.005,
+                  "p95": 0.012
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 67,
+                  "p95": 67
+                },
+                "analysisMs": {
+                  "p50": 0.274,
+                  "p95": 0.464
+                }
+              },
+              "resultHashes": [
+                "453e46831f8d7ec23b9221c1852714942dd2230363ba0828df44d61b55056136",
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 228343808
+            },
+            "rust": {
+              "samples": 48,
+              "elapsedMs": {
+                "p50": 277.033,
+                "p95": 290.819
+              },
+              "activeWorkMs": {
+                "p50": 76.281,
+                "p95": 89.882
+              },
+              "eventLoopLagMaxMs": {
+                "p50": 3.026,
+                "p95": 5.595
+              },
+              "counts": {
+                "findCalls": {
+                  "p50": 12,
+                  "p95": 12
+                },
+                "readCalls": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "readBytes": {
+                  "p50": 63,
+                  "p95": 63
+                },
+                "searchMs": {
+                  "p50": 135.348,
+                  "p95": 155.805
+                },
+                "readMs": {
+                  "p50": 0.006,
+                  "p95": 0.009
+                },
+                "analysisCalls": {
+                  "p50": 2,
+                  "p95": 2
+                },
+                "analysisDocuments": {
+                  "p50": 1,
+                  "p95": 1
+                },
+                "analysisPaths": {
+                  "p50": 67,
+                  "p95": 67
+                },
+                "analysisMs": {
+                  "p50": 0.954,
+                  "p95": 2.597
+                }
+              },
+              "resultHashes": [
+                "453e46831f8d7ec23b9221c1852714942dd2230363ba0828df44d61b55056136",
+                "a7feca2c703d2f0c6fb3f38ca9ef54780c0cdc0cfab764e39ff326fc70e286dc"
+              ],
+              "sampledSharedNodeRssMaxBytes": 228343808
+            }
+          },
+          "allResultsEquivalent": true
+        }
+      }
+    }
+  ],
+  "synthetic": [
+    {
+      "platform": "darwin-arm64",
+      "node": "v24.12.0",
+      "observeNative": false,
+      "iterations": 30,
+      "order": "alternating AB/BA",
+      "results": [
+        {
+          "workload": "classify_10000_paths",
+          "typescript": {
+            "p50Ms": 22.99,
+            "p95Ms": 27.687,
+            "synchronousCallP95Ms": 27.682
+          },
+          "rust": {
+            "p50Ms": 52.434,
+            "p95Ms": 58.112,
+            "synchronousCallP95Ms": 1.6
+          },
+          "rustColdMs": 82.723,
+          "nativePhases": {}
+        },
+        {
+          "workload": "parse_32_files_6400_resources",
+          "typescript": {
+            "p50Ms": 3.152,
+            "p95Ms": 5.813,
+            "synchronousCallP95Ms": 5.809
+          },
+          "rust": {
+            "p50Ms": 59.26,
+            "p95Ms": 66.685,
+            "synchronousCallP95Ms": 4.572
+          },
+          "rustColdMs": 74.876,
+          "nativePhases": {}
+        }
+      ],
+      "note": "Synthetic workloads; excludes file IO and VS Code. Native phases overlap and must not be summed. Missing phases mean the measured client has no observer.",
+      "label": "before-1"
+    },
+    {
+      "platform": "darwin-arm64",
+      "node": "v24.12.0",
+      "observeNative": false,
+      "iterations": 30,
+      "order": "alternating AB/BA",
+      "results": [
+        {
+          "workload": "classify_10000_paths",
+          "typescript": {
+            "p50Ms": 24.228,
+            "p95Ms": 30.686,
+            "synchronousCallP95Ms": 30.681
+          },
+          "rust": {
+            "p50Ms": 34.905,
+            "p95Ms": 39.494,
+            "synchronousCallP95Ms": 3.2
+          },
+          "rustColdMs": 55.837,
+          "nativePhases": {}
+        },
+        {
+          "workload": "parse_32_files_6400_resources",
+          "typescript": {
+            "p50Ms": 3.137,
+            "p95Ms": 5.093,
+            "synchronousCallP95Ms": 5.089
+          },
+          "rust": {
+            "p50Ms": 36.468,
+            "p95Ms": 47.614,
+            "synchronousCallP95Ms": 9.171
+          },
+          "rustColdMs": 69.132,
+          "nativePhases": {}
+        }
+      ],
+      "note": "Synthetic workloads; excludes file IO and VS Code. Native phases overlap and must not be summed. Missing phases mean the measured client has no observer.",
+      "label": "after-1"
+    },
+    {
+      "platform": "darwin-arm64",
+      "node": "v24.12.0",
+      "observeNative": false,
+      "iterations": 30,
+      "order": "alternating AB/BA",
+      "results": [
+        {
+          "workload": "classify_10000_paths",
+          "typescript": {
+            "p50Ms": 24.39,
+            "p95Ms": 30.01,
+            "synchronousCallP95Ms": 29.964
+          },
+          "rust": {
+            "p50Ms": 36.212,
+            "p95Ms": 43.034,
+            "synchronousCallP95Ms": 3.767
+          },
+          "rustColdMs": 58.482,
+          "nativePhases": {}
+        },
+        {
+          "workload": "parse_32_files_6400_resources",
+          "typescript": {
+            "p50Ms": 3.127,
+            "p95Ms": 4.627,
+            "synchronousCallP95Ms": 4.622
+          },
+          "rust": {
+            "p50Ms": 38.362,
+            "p95Ms": 44.54,
+            "synchronousCallP95Ms": 8.534
+          },
+          "rustColdMs": 49.431,
+          "nativePhases": {}
+        }
+      ],
+      "note": "Synthetic workloads; excludes file IO and VS Code. Native phases overlap and must not be summed. Missing phases mean the measured client has no observer.",
+      "label": "after-2"
+    },
+    {
+      "platform": "darwin-arm64",
+      "node": "v24.12.0",
+      "observeNative": false,
+      "iterations": 30,
+      "order": "alternating AB/BA",
+      "results": [
+        {
+          "workload": "classify_10000_paths",
+          "typescript": {
+            "p50Ms": 24.062,
+            "p95Ms": 28.653,
+            "synchronousCallP95Ms": 28.645
+          },
+          "rust": {
+            "p50Ms": 54.683,
+            "p95Ms": 61.057,
+            "synchronousCallP95Ms": 1.442
+          },
+          "rustColdMs": 80.218,
+          "nativePhases": {}
+        },
+        {
+          "workload": "parse_32_files_6400_resources",
+          "typescript": {
+            "p50Ms": 3.224,
+            "p95Ms": 5.631,
+            "synchronousCallP95Ms": 5.628
+          },
+          "rust": {
+            "p50Ms": 62.486,
+            "p95Ms": 72.383,
+            "synchronousCallP95Ms": 5.097
+          },
+          "rustColdMs": 78.795,
+          "nativePhases": {}
+        }
+      ],
+      "note": "Synthetic workloads; excludes file IO and VS Code. Native phases overlap and must not be summed. Missing phases mean the measured client has no observer.",
+      "label": "before-2"
+    }
+  ],
+  "rustStages": {
+    "platform": "arm64",
+    "order": "ABBA",
+    "runs": [
+      {
+        "label": "before",
+        "stages": [
+          {
+            "method": "classifyFiles",
+            "iterations": 40,
+            "requestBytes": 418977,
+            "responseBytes": 848933,
+            "decode": {
+              "p50Ms": 1.041875,
+              "p95Ms": 1.200292
+            },
+            "compute": {
+              "p50Ms": 26.492749999999997,
+              "p95Ms": 29.146749999999997
+            },
+            "encode": {
+              "p50Ms": 2.150875,
+              "p95Ms": 2.394875
+            },
+            "note": "In-process Rust stages; excludes startup, pipes, Node validation and filesystem access."
+          },
+          {
+            "method": "parseResources",
+            "iterations": 40,
+            "requestBytes": 651983,
+            "responseBytes": 895045,
+            "decode": {
+              "p50Ms": 2.143083,
+              "p95Ms": 2.681875
+            },
+            "compute": {
+              "p50Ms": 31.788917,
+              "p95Ms": 34.855375
+            },
+            "encode": {
+              "p50Ms": 1.960625,
+              "p95Ms": 2.066666
+            },
+            "note": "In-process Rust stages; excludes startup, pipes, Node validation and filesystem access."
+          }
+        ]
+      },
+      {
+        "label": "after",
+        "stages": [
+          {
+            "method": "classifyFiles",
+            "iterations": 40,
+            "requestBytes": 418977,
+            "responseBytes": 848933,
+            "decode": {
+              "p50Ms": 1.00225,
+              "p95Ms": 1.799542
+            },
+            "compute": {
+              "p50Ms": 9.891041999999999,
+              "p95Ms": 12.521333
+            },
+            "encode": {
+              "p50Ms": 2.1516249999999997,
+              "p95Ms": 3.091833
+            },
+            "note": "In-process Rust stages; excludes startup, pipes, Node validation and filesystem access."
+          },
+          {
+            "method": "parseResources",
+            "iterations": 40,
+            "requestBytes": 651983,
+            "responseBytes": 895045,
+            "decode": {
+              "p50Ms": 2.132375,
+              "p95Ms": 3.099958
+            },
+            "compute": {
+              "p50Ms": 14.371833,
+              "p95Ms": 20.871750000000002
+            },
+            "encode": {
+              "p50Ms": 2.235708,
+              "p95Ms": 6.033792
+            },
+            "note": "In-process Rust stages; excludes startup, pipes, Node validation and filesystem access."
+          }
+        ]
+      },
+      {
+        "label": "after",
+        "stages": [
+          {
+            "method": "classifyFiles",
+            "iterations": 40,
+            "requestBytes": 418977,
+            "responseBytes": 848933,
+            "decode": {
+              "p50Ms": 0.9958339999999999,
+              "p95Ms": 1.055292
+            },
+            "compute": {
+              "p50Ms": 10.19575,
+              "p95Ms": 10.618416
+            },
+            "encode": {
+              "p50Ms": 2.129208,
+              "p95Ms": 2.265459
+            },
+            "note": "In-process Rust stages; excludes startup, pipes, Node validation and filesystem access."
+          },
+          {
+            "method": "parseResources",
+            "iterations": 40,
+            "requestBytes": 651983,
+            "responseBytes": 895045,
+            "decode": {
+              "p50Ms": 2.1472919999999998,
+              "p95Ms": 2.3380419999999997
+            },
+            "compute": {
+              "p50Ms": 13.733084,
+              "p95Ms": 14.959083
+            },
+            "encode": {
+              "p50Ms": 2.018166,
+              "p95Ms": 2.18625
+            },
+            "note": "In-process Rust stages; excludes startup, pipes, Node validation and filesystem access."
+          }
+        ]
+      },
+      {
+        "label": "before",
+        "stages": [
+          {
+            "method": "classifyFiles",
+            "iterations": 40,
+            "requestBytes": 418977,
+            "responseBytes": 848933,
+            "decode": {
+              "p50Ms": 1.023333,
+              "p95Ms": 1.308167
+            },
+            "compute": {
+              "p50Ms": 25.468042,
+              "p95Ms": 28.583541
+            },
+            "encode": {
+              "p50Ms": 2.0946659999999997,
+              "p95Ms": 2.2575
+            },
+            "note": "In-process Rust stages; excludes startup, pipes, Node validation and filesystem access."
+          },
+          {
+            "method": "parseResources",
+            "iterations": 40,
+            "requestBytes": 651983,
+            "responseBytes": 895045,
+            "decode": {
+              "p50Ms": 2.200625,
+              "p95Ms": 2.6306659999999997
+            },
+            "compute": {
+              "p50Ms": 32.615832999999995,
+              "p95Ms": 36.495332999999995
+            },
+            "encode": {
+              "p50Ms": 1.9875840000000002,
+              "p95Ms": 2.8245
+            },
+            "note": "In-process Rust stages; excludes startup, pipes, Node validation and filesystem access."
+          }
+        ]
+      }
+    ]
+  },
+  "codeHashes": {
+    "before": {
+      "src/analysis/nativeClient.ts": "1585212eef70b0e1208354260b642822ebe6875fa0ac572f93bc2e62e7bf6d39",
+      "src/analysis/engine.ts": "d204c11dfd9e70fb56980e8e3b00433e1f8de01671ba02273ae19e59cdfdd6e0",
+      "src/resource/resourceIndexer.ts": "8c1dc2826ef876677a0eab5045eb5f661eb2d70d7bf951955ac66dfcf959aaa4",
+      "src/project/fileTracker.ts": "26742d098964355a9448a94b694962184d61da85ea5da331d5e461090693217d",
+      "src/utils/indexing.ts": "efbd6e9fe092d837c4a90271875a7f249a82f69eb2de76d6ffd883d65d5164fa",
+      "native/harmony-core/src/lib.rs": "2ae7a04403657f27954a8780c48192a8e2c5dc0a0ba1ad3d98f28e26b77d5e4c",
+      "dist/native/darwin-arm64/harmony-core": "0a67fcb6bf8c9088820a304427b427e1d69e87f0dda83a8d3e04272fa113613b",
+      "scripts/benchmark-analysis.ts": "1880209c342a0a9d4ffaa17f3c36abd125d7b5e3d9d45e3b2c496b984d51b749",
+      "scripts/benchmark-analysis.cjs": "7c02d5ae7bf03f3f63959a531e1ff01e03896e932fffd9d1542c06617211d3d8"
+    },
+    "after": {
+      "src/analysis/nativeClient.ts": "879ab1b9861e0b128c2344151e65c86fbd1a47aa5efb54bc4280ca6ad2d886d6",
+      "src/analysis/engine.ts": "d204c11dfd9e70fb56980e8e3b00433e1f8de01671ba02273ae19e59cdfdd6e0",
+      "src/resource/resourceIndexer.ts": "1e39bf818c2e8bb1a96ea5b098cafb0885476a73b3ab1f4f744974b86cf99943",
+      "src/project/fileTracker.ts": "5f4f6bc3ddd19d9696de0e292e74cb07ac99dea216d10551ca1e0d77b2019551",
+      "src/utils/indexing.ts": "efbd6e9fe092d837c4a90271875a7f249a82f69eb2de76d6ffd883d65d5164fa",
+      "native/harmony-core/src/lib.rs": "bf2e82e762c34ef88e93ad3ce9b067adcfbf6cfd4de91e9662c9c588b5b53f63",
+      "dist/native/darwin-arm64/harmony-core": "821bccc00d92286fdb9b8cea14bb12bfe0418302509d5886e47d50e4cb9340e1",
+      "scripts/benchmark-project.ts": "c641916e0694df0b987bd0578fc3248aef58c0a92c9a86468cff120c6fd9c4ae",
+      "scripts/benchmark-project.cjs": "5ad7b3f2c11a32dcfe4fcfc833c933243bdcccaa1fc233c0ebe24c3246dc0e82",
+      "scripts/benchmark-analysis.ts": "2f4dc5c64d79c6b2039cd8235e9392bf102feb7a7c1230395f96402af04cac9e",
+      "scripts/benchmark-analysis.cjs": "fa86aa98cb06657c5185a1167e0b7205128304860d59ce43be4de408dfd5cc52"
+    }
+  },
+  "interpretationLimits": [
+    "Two independent local applications; VPN checkouts are variants, not independent products.",
+    "Node filesystem adapter, not VS Code search/renderer timing.",
+    "Cold means fresh engine/indexers, not flushed OS disk cache.",
+    "Rust is the production hybrid mode with per-document TypeScript fallback retained.",
+    "Shared Node RSS/heap sampling excludes native child RSS; no total-memory superiority conclusion.",
+    "Observer disabled in comparison runs. Native timing diagnostic spans overlap."
+  ],
+  "phaseDiagnostics": {
+    "platform": "darwin-arm64",
+    "node": "v24.12.0",
+    "observeNative": true,
+    "iterations": 30,
+    "order": "alternating AB/BA",
+    "results": [
+      {
+        "workload": "classify_10000_paths",
+        "typescript": {
+          "p50Ms": 24.35,
+          "p95Ms": 27.883,
+          "synchronousCallP95Ms": 27.874
+        },
+        "rust": {
+          "p50Ms": 35.208,
+          "p95Ms": 38.348,
+          "synchronousCallP95Ms": 2.371
+        },
+        "rustColdMs": 60.139,
+        "nativePhases": {
+          "encode": {
+            "samples": 30,
+            "p50Ms": 1.928,
+            "p95Ms": 2.351
+          },
+          "startupWait": {
+            "samples": 30,
+            "p50Ms": 0.005,
+            "p95Ms": 0.012
+          },
+          "write": {
+            "samples": 30,
+            "p50Ms": 0.062,
+            "p95Ms": 0.139
+          },
+          "decode": {
+            "samples": 30,
+            "p50Ms": 5.592,
+            "p95Ms": 7.821
+          },
+          "responseWait": {
+            "samples": 30,
+            "p50Ms": 15.802,
+            "p95Ms": 20.039
+          },
+          "validate": {
+            "samples": 30,
+            "p50Ms": 11.075,
+            "p95Ms": 13.334
+          }
+        }
+      },
+      {
+        "workload": "parse_32_files_6400_resources",
+        "typescript": {
+          "p50Ms": 3.22,
+          "p95Ms": 5.871,
+          "synchronousCallP95Ms": 5.861
+        },
+        "rust": {
+          "p50Ms": 36.247,
+          "p95Ms": 41.869,
+          "synchronousCallP95Ms": 8.537
+        },
+        "rustColdMs": 50.062,
+        "nativePhases": {
+          "encode": {
+            "samples": 30,
+            "p50Ms": 6.057,
+            "p95Ms": 8.514
+          },
+          "startupWait": {
+            "samples": 30,
+            "p50Ms": 0.007,
+            "p95Ms": 0.015
+          },
+          "write": {
+            "samples": 30,
+            "p50Ms": 0.068,
+            "p95Ms": 0.154
+          },
+          "decode": {
+            "samples": 30,
+            "p50Ms": 7.007,
+            "p95Ms": 9.967
+          },
+          "responseWait": {
+            "samples": 30,
+            "p50Ms": 21.241,
+            "p95Ms": 24.793
+          },
+          "validate": {
+            "samples": 30,
+            "p50Ms": 1.267,
+            "p95Ms": 2.193
+          }
+        }
+      }
+    ],
+    "note": "Synthetic workloads; excludes file IO and VS Code. Native phases overlap and must not be summed. Missing phases mean the measured client has no observer."
+  },
+  "validation": {
+    "unit": {
+      "files": 70,
+      "passed": 1092,
+      "nativeCasesSkippedInDefaultSuite": 7
+    },
+    "rustTests": 15,
+    "actualNativeParityTests": 7,
+    "typecheck": true,
+    "e2eTypecheck": true,
+    "build": true,
+    "rustFmt": true,
+    "host": {
+      "version": "1.136.1",
+      "auto": {
+        "passed": 86,
+        "seconds": 55,
+        "rustActivationConfirmed": true,
+        "cangjie100EditsMs": 1689,
+        "cangjie100CompletionsMs": 320
+      },
+      "typescript": {
+        "passed": 86,
+        "seconds": 55,
+        "cangjie100EditsMs": 1964,
+        "cangjie100CompletionsMs": 286
+      },
+      "fixturesUnchanged": true,
+      "temporaryDirectoriesClean": true
+    },
+    "nativeBinaryBytes": 508080,
+    "packageManifestChecked": true,
+    "preservedExistingChanges": {
+      "baselineFiles": 96,
+      "changedRelatedFiles": 10,
+      "unexpectedChanges": 0
+    }
+  }
+}

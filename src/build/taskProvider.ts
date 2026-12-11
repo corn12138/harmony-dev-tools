@@ -18,6 +18,10 @@ export class HvigorTaskProvider implements vscode.TaskProvider {
   static readonly type = 'hvigor';
 
   async provideTasks(): Promise<vscode.Task[]> {
+    if (!vscode.workspace.isTrusted) {
+      return [];
+    }
+
     const folders = vscode.workspace.workspaceFolders;
     if (!folders) return [];
 
@@ -69,6 +73,10 @@ export class HvigorTaskProvider implements vscode.TaskProvider {
   }
 
   async resolveTask(task: vscode.Task): Promise<vscode.Task | undefined> {
+    if (!vscode.workspace.isTrusted) {
+      return undefined;
+    }
+
     const definition = task.definition as HvigorTaskDefinition;
     if (!definition.task) return undefined;
 
@@ -77,19 +85,28 @@ export class HvigorTaskProvider implements vscode.TaskProvider {
     if (!folderPath) {
       return undefined;
     }
-    const hvigorExecution = await resolveHvigorExecution(folderPath, {
-      task: definition.task,
-      module: definition.module,
-    });
-    const preflight = definition.task.startsWith('assemble')
-      ? await resolveAssembleHapPreflight(folderPath, {
-          task: definition.task,
-        })
-      : {
-          hvigorExecution,
-          warnings: [],
-          blockingMessage: undefined,
-        };
+    let hvigorExecution;
+    let preflight;
+    try {
+      hvigorExecution = await resolveHvigorExecution(folderPath, {
+        task: definition.task,
+        module: definition.module,
+      });
+      preflight = definition.task.startsWith('assemble')
+        ? await resolveAssembleHapPreflight(folderPath, {
+            task: definition.task,
+          })
+        : {
+            hvigorExecution,
+            warnings: [],
+            blockingMessage: undefined,
+          };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      void vscode.window.showWarningMessage(message);
+      return undefined;
+    }
+
     const resolvedExecution = preflight.hvigorExecution;
     if (
       !resolvedExecution.projectSetup.exists && !resolvedExecution.executablePath

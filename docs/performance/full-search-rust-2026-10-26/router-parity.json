@@ -1,0 +1,29 @@
+{
+  "total": 4212,
+  "accepted": 2677,
+  "fallback": 1535,
+  "mismatchCount": 0,
+  "projects": [
+    {
+      "project": "/Users/huangyuming/Desktop/鸿蒙激励项目/StarMotionIsland",
+      "total": 163,
+      "accepted": 162,
+      "fallback": 1,
+      "matched": 0
+    },
+    {
+      "project": "/Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client",
+      "total": 22,
+      "accepted": 21,
+      "fallback": 1,
+      "matched": 1
+    },
+    {
+      "project": "/Users/huangyuming/Desktop/xingqu--/vpn_demo/client",
+      "total": 49,
+      "accepted": 46,
+      "fallback": 3,
+      "matched": 1
+    }
+  ]
+}

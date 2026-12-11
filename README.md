@@ -93,6 +93,14 @@ Build, run, debug, inspect, and validate HarmonyOS / OpenHarmony apps directly i
 4. `Build, Install & Run`
 5. Right-click the device in `Connected Devices` → `Inspect Running UI` or `Open Device Mirror`
 
+## API 升级建议（手动、只读）
+
+运行 `HarmonyOS: 查看 API 升级建议`，或从 Quick Actions 的 Project 分组打开。
+选择当前文件或工程范围，再点「分析」。首版只提供 `@ohos.router` 静态导入的可选现代化建议，支持取消、忽略与恢复、源码定位和官方指南。
+
+输入、保存、构建不会触发升级扫描；不会自动改代码或 SDK。通过 `harmony.upgradeAdvisor.mode: off` 可关闭功能。
+多 product 请输入名称；超过 1 MiB 的文件会跳过并计数，结果不是全量 API 兼容验证。
+
 ## Features / 功能特性
 
 ### Language Support / 语言支持

@@ -3,6 +3,7 @@ import * as path from 'path';
 import { spawn, type ChildProcess } from 'child_process';
 import * as vscode from 'vscode';
 import { shouldUseBatchShell } from '../utils/commandShell';
+import { isSafeExternalUrl } from '../utils/security';
 
 const CHROME_INSPECT_URL = 'chrome://inspect/#devices';
 const EDGE_INSPECT_URL = 'edge://inspect/#devices';
@@ -125,6 +126,11 @@ export async function openUrlInDevToolsBrowser(
   url: string,
   browser: DevToolsBrowserResolution,
 ): Promise<boolean> {
+  if (!isSafeExternalUrl(url)) {
+    void vscode.window.showWarningMessage(`Blocked unsafe external URL: ${url}`);
+    return false;
+  }
+
   const executablePath = browser.executablePath;
   if (!executablePath) {
     return vscode.env.openExternal(vscode.Uri.parse(url));

@@ -56,4 +56,21 @@ describe('WebView DevTools browser resolver', () => {
     expect(resolved.warnings.some((warning) => warning.includes('Configured WebView DevTools browser was not found'))).toBe(true);
     expect(['auto', 'system']).toContain(resolved.source);
   });
+
+  it('blocks unsafe external URLs', async () => {
+    const vscode = await import('vscode');
+    const openExternalSpy = vi.spyOn(vscode.env, 'openExternal');
+    const { openUrlInDevToolsBrowser } = await import('../src/webview/browser');
+
+    const opened = await openUrlInDevToolsBrowser('javascript:alert(1)', {
+      kind: 'system',
+      source: 'system',
+      displayName: 'System Browser',
+      inspectUrl: 'chrome://inspect/#devices',
+      warnings: [],
+    });
+
+    expect(opened).toBe(false);
+    expect(openExternalSpy).not.toHaveBeenCalled();
+  });
 });

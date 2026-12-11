@@ -1,0 +1,2631 @@
+{
+  "vscode": "1.143.1",
+  "node": "v24.21.0",
+  "platform": "darwin-arm64",
+  "iterations": 24,
+  "warmup": 3,
+  "methodology": {
+    "scope": "Actual VS Code workspace.findFiles search requests in an isolated host with a minimal no-op extension; not full plugin indexing.",
+    "originalProjects": "Read-only workspace folders; only search requests and explicit source/element integrity reads. No original file writes.",
+    "order": "Alternating legacy/candidate and candidate/legacy for every measured pair. Project search and resource search measured separately.",
+    "project": "Nine sequential provider requests versus one union request with identical alternatives and exclusions; compare normalized unique URI sets.",
+    "resources": "Three sequential queries versus concurrent allSettled queries; keep element/media/profile group positions and compare every group set.",
+    "ordering": "Raw provider URI order is checked separately. Category precedence does not prove stable order within a category; any mismatch is reported explicitly.",
+    "cache": "Warm queries after explicit warmup; operating-system and provider caches are not reset.",
+    "timing": "Wall time of awaited findFiles calls only. Excludes plugin parsing, native IPC, index publication and renderer work."
+  },
+  "patterns": {
+    "legacy": [
+      "**/*.ets",
+      "**/oh-package.json5",
+      "**/src/main/module.json5",
+      "AppScope/app.json5",
+      "build-profile.json5",
+      "hvigor/hvigor-config.json5",
+      "hvigorw",
+      "hvigorw.bat",
+      "**/src/main/resources/**"
+    ],
+    "union": "{**/*.ets,**/oh-package.json5,**/src/main/module.json5,AppScope/app.json5,build-profile.json5,hvigor/hvigor-config.json5,hvigorw,hvigorw.bat,**/src/main/resources/**}",
+    "exclude": "**/{build,.hvigor,oh_modules,node_modules,.git}/**",
+    "resources": [
+      "**/resources/base/element/*.json",
+      "**/resources/base/media/*",
+      "**/resources/base/profile/*.json"
+    ]
+  },
+  "fixture": {
+    "passed": true,
+    "project": {
+      "uniqueFiles": 20,
+      "legacyReturnedFiles": 21,
+      "unionReturnedFiles": 20,
+      "setHash": "b081f5ef19489c50306475a87ae97194f58d8a15444903f35db9e6c35dc69501"
+    },
+    "resource": {
+      "groups": [
+        "element",
+        "media",
+        "profile"
+      ],
+      "groupSizes": [
+        5,
+        2,
+        1
+      ],
+      "groupSetHashes": [
+        "bc186e596839c1a8fbfa222b959907a22dac6ccac1099d132967b3a02fa8644b",
+        "daba250777c1967f280bb068bea524a3b1b654186bc94ba2af15da398e1deadd",
+        "97c9422570d3f2274317bf5cdfc96649a959e48f1879e744c2c139bdc6f28577"
+      ],
+      "exactOrderEqual": false,
+      "legacyOrderHashes": [
+        "bee261056bc3264379253d2e45e20dbb1228bcbaef512e4c58ba51bcf3ac6979",
+        "daba250777c1967f280bb068bea524a3b1b654186bc94ba2af15da398e1deadd",
+        "97c9422570d3f2274317bf5cdfc96649a959e48f1879e744c2c139bdc6f28577"
+      ],
+      "concurrentOrderHashes": [
+        "e2a1b5be15a900e3fd89618272fe424000b639bbfe860f460ac4c03750c835ba",
+        "daba250777c1967f280bb068bea524a3b1b654186bc94ba2af15da398e1deadd",
+        "97c9422570d3f2274317bf5cdfc96649a959e48f1879e744c2c139bdc6f28577"
+      ]
+    },
+    "covered": [
+      "root-only alternatives",
+      "nested module paths",
+      "Unicode/comma filenames",
+      "dot directories",
+      "all five excluded directories",
+      "workspace located below a build directory",
+      "overlapping project patterns",
+      "element/media/profile collision precedence"
+    ]
+  },
+  "projects": [
+    {
+      "project": "/Users/huangyuming/Desktop/鸿蒙激励项目/StarMotionIsland",
+      "projectSearch": {
+        "legacy": {
+          "samples": 24,
+          "p50Ms": 363.449,
+          "p95Ms": 644.508,
+          "callsPerSample": 9,
+          "rawMs": [
+            379.49054200000137,
+            318.4265829999986,
+            363.44854099999975,
+            585.3418339999989,
+            287.94233299999905,
+            583.4111250000005,
+            360.3909590000003,
+            286.07037499999933,
+            292.92179100000067,
+            413.09170800000174,
+            303.3218340000021,
+            255.63041599999997,
+            334.55045900000187,
+            644.5079579999983,
+            1127.841625000001,
+            307.51358400000026,
+            455.83429199999955,
+            367.015833999998,
+            319.29541600000084,
+            334.3267909999995,
+            636.7132500000007,
+            573.6154590000006,
+            307.75079200000255,
+            488.69741700000304
+          ]
+        },
+        "union": {
+          "samples": 24,
+          "p50Ms": 45.614,
+          "p95Ms": 65.899,
+          "callsPerSample": 1,
+          "rawMs": [
+            54.4356659999994,
+            49.529875000000175,
+            38.58550000000105,
+            38.71899999999914,
+            40.78933400000096,
+            45.065042000000176,
+            50.04308300000048,
+            45.480499999999665,
+            51.700291999999536,
+            34.16100000000006,
+            45.61370900000111,
+            56.37550000000192,
+            45.08679200000188,
+            45.799582999999984,
+            69.58454200000051,
+            51.13508300000103,
+            50.47662499999933,
+            30.743666999998823,
+            35.33337500000198,
+            31.05091700000048,
+            33.55858299999818,
+            65.89908399999695,
+            35.261374999998225,
+            49.96295800000007
+          ]
+        },
+        "setEquivalent": true,
+        "uniqueFiles": 183,
+        "legacyReturnedFiles": 183,
+        "unionReturnedFiles": 183,
+        "setHash": "2d95054bad1a1802143b34d5edcb23fee38ec3fd25979c6319a0222f04f6df3b"
+      },
+      "resourceSearch": {
+        "legacy": {
+          "samples": 24,
+          "p50Ms": 132.988,
+          "p95Ms": 279.331,
+          "callsPerSample": 3,
+          "rawMs": [
+            316.109666999997,
+            133.00904100000116,
+            220.5242079999989,
+            185.34670800000094,
+            210.43812500000058,
+            177.3888330000009,
+            156.424500000001,
+            132.98775000000023,
+            205.87425000000076,
+            113.10662500000035,
+            130.9601249999978,
+            279.3309580000023,
+            264.34491600000183,
+            145.55929200000173,
+            126.18716700000004,
+            82.50624999999854,
+            94.14191700000083,
+            91.23812499999985,
+            77.59258300000147,
+            74.59712500000023,
+            108.36137499999677,
+            117.26433300000281,
+            111.20466700000179,
+            81.62758300000132
+          ]
+        },
+        "concurrent": {
+          "samples": 24,
+          "p50Ms": 70.391,
+          "p95Ms": 144.823,
+          "callsPerSample": 3,
+          "rawMs": [
+            252.453207999999,
+            144.82337499999994,
+            70.3908330000013,
+            98.57095800000025,
+            95.257791,
+            57.98987500000294,
+            63.57104200000322,
+            71.79633299999841,
+            45.50408299999981,
+            49.22595799999908,
+            84.42791699999725,
+            126.87074999999822,
+            90.34441599999991,
+            64.08991600000081,
+            30.327416000000085,
+            79.74966700000004,
+            39.67145800000071,
+            35.86445800000001,
+            42.09725000000253,
+            32.408292000000074,
+            84.13212500000009,
+            113.7699169999978,
+            52.68195900000137,
+            34.6349999999984
+          ]
+        },
+        "categorySetsEquivalent": true,
+        "categoryPrecedencePreserved": true,
+        "categories": [
+          "element",
+          "media",
+          "profile"
+        ],
+        "exactOrderEquivalent": false,
+        "exactOrderMismatchPairs": 13,
+        "repeatedLegacyExactOrderStable": false,
+        "orderedComparisons": [
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "cecc0824ffac1920e0cc017fbebb0a48f33ce8da3ffd951dc2962d84e7aed325",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4e66c59f901116758e1446005a02b1816633c5919db934d4bbd0bf23db9b3c8",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "885b6662cd33a6e223e4e905bc675719b99aedd7c63e42fd0492ec32ada9e1f3"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "de9db352859605824c2f476bfed52843c696d9bfafd2010ed6b794cd748ee240"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "e5df08fd94d6e64370e1c123aa59d0c37bb06cebb7d4d45ef4842c9d80d897b7",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "33ae4de0b2babbbbfd0c2378446c730eea7385667980d514a85a1764b6220b3d",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "885b6662cd33a6e223e4e905bc675719b99aedd7c63e42fd0492ec32ada9e1f3"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "57243f2228ffb71c3010e080b80b6604abd0d36db18c32730b18f5d7ce08d3b3",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "d6895e9e560cd03922d1ba6e3d0ea0b14c815a147733c0bbd20aef64153d2397",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "de9db352859605824c2f476bfed52843c696d9bfafd2010ed6b794cd748ee240"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "d6895e9e560cd03922d1ba6e3d0ea0b14c815a147733c0bbd20aef64153d2397",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "885b6662cd33a6e223e4e905bc675719b99aedd7c63e42fd0492ec32ada9e1f3"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "33ae4de0b2babbbbfd0c2378446c730eea7385667980d514a85a1764b6220b3d",
+              "de9db352859605824c2f476bfed52843c696d9bfafd2010ed6b794cd748ee240"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "f4e66c59f901116758e1446005a02b1816633c5919db934d4bbd0bf23db9b3c8",
+              "57243f2228ffb71c3010e080b80b6604abd0d36db18c32730b18f5d7ce08d3b3",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "d6895e9e560cd03922d1ba6e3d0ea0b14c815a147733c0bbd20aef64153d2397",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "6068cf07903adf0fb47d6ea3984e935b799cf043b223839d98f7b4c81004446e",
+              "de9db352859605824c2f476bfed52843c696d9bfafd2010ed6b794cd748ee240"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "d6895e9e560cd03922d1ba6e3d0ea0b14c815a147733c0bbd20aef64153d2397",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              4,
+              7,
+              3
+            ],
+            "groupSetHashes": [
+              "b1b82380ccd2cfe9340ac56a25a6123d846850b25abca86f03cd5142893fe90e",
+              "02f26d80bf402d1beaa23e7ddc2dbd42ef68bac19bf5319b65c51a00a93fd9f1",
+              "479b5cd35b00902bfc8fb8a5fec7bdf2a04a3fb7814568e416da8ef69a1cd1a4"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ],
+            "concurrentOrderHashes": [
+              "92c092df8abf42124eb895f40f2d2e6e67db18dfbcb46c48982252def591ad4c",
+              "08ac480b18cb6b00ed9d56dd983303bd829f61da83f2c9595006a379cab93acd",
+              "42434d98fbee7e34b42dd1e242bac2bb1b8c51e226f7f99864c11e191c6fd49c"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "project": "/Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client",
+      "projectSearch": {
+        "legacy": {
+          "samples": 24,
+          "p50Ms": 481.656,
+          "p95Ms": 738.243,
+          "callsPerSample": 9,
+          "rawMs": [
+            374.9128329999985,
+            648.5965419999993,
+            507.7644580000051,
+            686.2612499999959,
+            1213.258084000001,
+            699.8985829999947,
+            586.9505419999987,
+            427.57416699999885,
+            365.94266600000265,
+            360.94858399999794,
+            484.5380839999998,
+            481.6557909999974,
+            417.98754100000224,
+            398.25537500000064,
+            505.7697079999998,
+            738.2431670000005,
+            562.997000000003,
+            394.76112499999726,
+            330.8318330000038,
+            270.4432500000039,
+            343.61204200000066,
+            520.7018749999988,
+            406.8329169999997,
+            239.6333749999976
+          ]
+        },
+        "union": {
+          "samples": 24,
+          "p50Ms": 43.991,
+          "p95Ms": 79.415,
+          "callsPerSample": 1,
+          "rawMs": [
+            35.83824999999706,
+            47.939666999998735,
+            62.4517909999995,
+            59.87554100000125,
+            79.41462499999761,
+            48.260332999998354,
+            39.54820800000016,
+            42.807166999999026,
+            43.99095800000214,
+            27.748708999999508,
+            61.7512080000015,
+            55.979583000000275,
+            46.114041000000725,
+            37.95324999999866,
+            87.24787500000093,
+            46.082915999999386,
+            32.187582999998995,
+            34.684000000001106,
+            26.772792000003392,
+            40.36358399999881,
+            51.43824999999924,
+            33.76287500000035,
+            28.780666999999085,
+            30.152709000001778
+          ]
+        },
+        "setEquivalent": true,
+        "uniqueFiles": 39,
+        "legacyReturnedFiles": 39,
+        "unionReturnedFiles": 39,
+        "setHash": "97f7ab60afc0c03c290ce41b706a70455211b3d7cf31e1db92deeee1b07c2b65"
+      },
+      "resourceSearch": {
+        "legacy": {
+          "samples": 24,
+          "p50Ms": 123.327,
+          "p95Ms": 193.991,
+          "callsPerSample": 3,
+          "rawMs": [
+            70.921875,
+            88.44870800000353,
+            88.62408399999549,
+            158.11491699999897,
+            142.1190409999981,
+            181.4980829999986,
+            123.92783300000156,
+            102.36204100000032,
+            187.80766700000095,
+            102.64741700000013,
+            82.85604199999943,
+            76.57133299999987,
+            110.08295799999905,
+            108.90437499999825,
+            118.27758399999584,
+            114.78570800000307,
+            248.10720800000126,
+            193.9908329999962,
+            139.49920899999415,
+            135.20533299999806,
+            135.20904200000223,
+            156.8856670000023,
+            109.1712500000067,
+            123.3272500000021
+          ]
+        },
+        "concurrent": {
+          "samples": 24,
+          "p50Ms": 51.044,
+          "p95Ms": 132.257,
+          "callsPerSample": 3,
+          "rawMs": [
+            27.58024999999907,
+            37.078332999997656,
+            32.721959000002244,
+            33.23587499999849,
+            43.392291999996814,
+            71.28166599999531,
+            44.545584000006784,
+            37.91245799999888,
+            105.34150000000227,
+            43.836332999999286,
+            39.01341700000194,
+            41.21079200000531,
+            38.772375000000466,
+            53.03037499999482,
+            68.23616700000275,
+            58.28216700000485,
+            132.25720899999578,
+            210.0915840000016,
+            44.24870899999951,
+            54.24737499999901,
+            54.372957999999926,
+            73.14004100000602,
+            55.9017079999976,
+            51.043541999999434
+          ]
+        },
+        "categorySetsEquivalent": true,
+        "categoryPrecedencePreserved": true,
+        "categories": [
+          "element",
+          "media",
+          "profile"
+        ],
+        "exactOrderEquivalent": false,
+        "exactOrderMismatchPairs": 21,
+        "repeatedLegacyExactOrderStable": false,
+        "orderedComparisons": [
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "47273322e57714e541b0a35e6c4e443a3cef20049295ea67fe3988eab45e247f",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "fffa5cd534be2cc5bd2d1eb56e0ef1d8c211de04f4e011834d1f4ea20ecf1651",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": true,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "81ce85e9f770fd074acd1213e9439b73b8eefe44bed8526cf042f6ebe7e47d0c",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "becda0c0f3b8819896859fbcb3058d547881f06424783cf53cfa13bb090f8c06",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "e0d06631501c4517cd3c06ba9e4384f3f78b9fe1c3a57126439f5d155d01c615",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "becda0c0f3b8819896859fbcb3058d547881f06424783cf53cfa13bb090f8c06",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              2
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "61aaf4bb5dd74101eb916dd0a3f0d96ce7fc27b84a3e6bf74c57d971730944c3"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "e4555a90f3b0cd34e100227208bc801c4fdd3c6fa0e42e6eb28be1f2336a8a31"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "project": "/Users/huangyuming/Desktop/xingqu--/vpn_demo/client",
+      "projectSearch": {
+        "legacy": {
+          "samples": 24,
+          "p50Ms": 372.405,
+          "p95Ms": 696.847,
+          "callsPerSample": 9,
+          "rawMs": [
+            609.4473750000034,
+            905.335874999997,
+            696.8469580000019,
+            655.8268749999988,
+            440.0866659999956,
+            470.5190829999992,
+            342.1741669999974,
+            585.6944999999978,
+            566.9439580000035,
+            348.06866699999955,
+            356.45962500000314,
+            337.85858399999415,
+            299.6046669999996,
+            332.7727500000037,
+            304.67216599999665,
+            294.81925000000047,
+            316.4329579999976,
+            313.0710410000029,
+            451.20524999999907,
+            398.8015829999931,
+            371.0595839999951,
+            372.4048750000002,
+            587.8151670000007,
+            328.731749999999
+          ]
+        },
+        "union": {
+          "samples": 24,
+          "p50Ms": 41.984,
+          "p95Ms": 75.707,
+          "callsPerSample": 1,
+          "rawMs": [
+            63.56462499999907,
+            41.983500000002095,
+            75.70675000000483,
+            110.85745799999859,
+            43.89566599999671,
+            54.40554200000042,
+            34.992417000001296,
+            39.3193750000064,
+            73.16141700000298,
+            60.217375000000175,
+            37.13787500000035,
+            40.629000000000815,
+            32.103041999995185,
+            34.940167000000656,
+            40.80887499999517,
+            35.200874999994994,
+            43.07170799999585,
+            43.72479100000055,
+            37.39879199999996,
+            47.03949999999895,
+            30.748292000003858,
+            28.93449999999575,
+            36.169457999996666,
+            54.181332999993174
+          ]
+        },
+        "setEquivalent": true,
+        "uniqueFiles": 66,
+        "legacyReturnedFiles": 66,
+        "unionReturnedFiles": 66,
+        "setHash": "26b2091655ec2a2bf0eeb555f896c28bf1990581a9440586592ed80fd3368685"
+      },
+      "resourceSearch": {
+        "legacy": {
+          "samples": 24,
+          "p50Ms": 120.411,
+          "p95Ms": 377.849,
+          "callsPerSample": 3,
+          "rawMs": [
+            131.31345800000418,
+            95.06916700000147,
+            95.74733299999934,
+            110.06820799999696,
+            118.6873329999944,
+            101.09845800000767,
+            115.55816699999559,
+            119.44154200000048,
+            118.73062499999651,
+            163.54204200000095,
+            250.41020800000115,
+            377.8489580000023,
+            129.83787499999744,
+            114.66370799999277,
+            102.96300000000338,
+            163.83024999999907,
+            188.849624999988,
+            140.02441699999326,
+            124.20750000000407,
+            120.41083299998718,
+            149.18983300001128,
+            92.28841699998884,
+            119.23766699999396,
+            528.3114589999896
+          ]
+        },
+        "concurrent": {
+          "samples": 24,
+          "p50Ms": 58.117,
+          "p95Ms": 234.836,
+          "callsPerSample": 3,
+          "rawMs": [
+            51.46087500000431,
+            47.14008299999841,
+            163.23362500000076,
+            54.74237500000163,
+            38.14058300000033,
+            46.46358300000429,
+            55.62566700000025,
+            62.910250000000815,
+            58.11699999999837,
+            56.744624999992084,
+            216.52654099999927,
+            234.8360829999874,
+            163.13654199999291,
+            55.86941699999443,
+            57.35466699999233,
+            53.8492499999993,
+            64.66974999998638,
+            66.3047910000023,
+            45.40612499999406,
+            64.16395800000464,
+            60.57066599999962,
+            42.00558300000557,
+            370.8619999999937,
+            134.8163329999952
+          ]
+        },
+        "categorySetsEquivalent": true,
+        "categoryPrecedencePreserved": true,
+        "categories": [
+          "element",
+          "media",
+          "profile"
+        ],
+        "exactOrderEquivalent": false,
+        "exactOrderMismatchPairs": 24,
+        "repeatedLegacyExactOrderStable": false,
+        "orderedComparisons": [
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "a4ce2714c30807fa31516b696322c71650c5f9d94ab1b0da49e0439580da0788"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "79349ded445cf5195dd76db6f8b6191b1aad2fbf47ccba7ab45c428041de5853",
+              "fffa5cd534be2cc5bd2d1eb56e0ef1d8c211de04f4e011834d1f4ea20ecf1651",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ],
+            "concurrentOrderHashes": [
+              "fd93ae7de1471f77092404f7ab67482dbc30a36a35ce25fb26a2af53f86e3bd7",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "becda0c0f3b8819896859fbcb3058d547881f06424783cf53cfa13bb090f8c06",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "96245cd094150ce2665593fa4937040ce14eed92c924fb68feab9bc4de937580",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ],
+            "concurrentOrderHashes": [
+              "7d1c5438875c1595d52bb44d666a6d7a2790c87928b65f0255df551036b076fa",
+              "47273322e57714e541b0a35e6c4e443a3cef20049295ea67fe3988eab45e247f",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "47273322e57714e541b0a35e6c4e443a3cef20049295ea67fe3988eab45e247f",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "fffa5cd534be2cc5bd2d1eb56e0ef1d8c211de04f4e011834d1f4ea20ecf1651",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "a4ce2714c30807fa31516b696322c71650c5f9d94ab1b0da49e0439580da0788"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "fffa5cd534be2cc5bd2d1eb56e0ef1d8c211de04f4e011834d1f4ea20ecf1651",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "79349ded445cf5195dd76db6f8b6191b1aad2fbf47ccba7ab45c428041de5853",
+              "47273322e57714e541b0a35e6c4e443a3cef20049295ea67fe3988eab45e247f",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "0bfa84df42bd25d47c922e49c7865bbd38d08ab7c79a85c3135cf5cce8a48a89",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ],
+            "concurrentOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "fffa5cd534be2cc5bd2d1eb56e0ef1d8c211de04f4e011834d1f4ea20ecf1651",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ],
+            "concurrentOrderHashes": [
+              "7d1c5438875c1595d52bb44d666a6d7a2790c87928b65f0255df551036b076fa",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "fffa5cd534be2cc5bd2d1eb56e0ef1d8c211de04f4e011834d1f4ea20ecf1651",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ],
+            "concurrentOrderHashes": [
+              "e0d06631501c4517cd3c06ba9e4384f3f78b9fe1c3a57126439f5d155d01c615",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "2fd5d6bc68cb17415e8adcf0dbc48e0af1b9a54d078fa840d1021838f178ca23"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "47273322e57714e541b0a35e6c4e443a3cef20049295ea67fe3988eab45e247f",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "fffa5cd534be2cc5bd2d1eb56e0ef1d8c211de04f4e011834d1f4ea20ecf1651",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "fffa5cd534be2cc5bd2d1eb56e0ef1d8c211de04f4e011834d1f4ea20ecf1651",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ],
+            "concurrentOrderHashes": [
+              "81ce85e9f770fd074acd1213e9439b73b8eefe44bed8526cf042f6ebe7e47d0c",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "becda0c0f3b8819896859fbcb3058d547881f06424783cf53cfa13bb090f8c06",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "47273322e57714e541b0a35e6c4e443a3cef20049295ea67fe3988eab45e247f",
+              "a4ce2714c30807fa31516b696322c71650c5f9d94ab1b0da49e0439580da0788"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ],
+            "concurrentOrderHashes": [
+              "fd93ae7de1471f77092404f7ab67482dbc30a36a35ce25fb26a2af53f86e3bd7",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "a4ce2714c30807fa31516b696322c71650c5f9d94ab1b0da49e0439580da0788"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "47273322e57714e541b0a35e6c4e443a3cef20049295ea67fe3988eab45e247f",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "47b9b8daf1f7129cc7e38f7a9695ddcda8d1c33a5a5fbd0ff85799b018512b66"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "fffa5cd534be2cc5bd2d1eb56e0ef1d8c211de04f4e011834d1f4ea20ecf1651",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "81ce85e9f770fd074acd1213e9439b73b8eefe44bed8526cf042f6ebe7e47d0c",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "77c2bce47c37e8b1d59fde02a4c3cf3bbdb3a5b882ee5ba8a3e53c181d45fed4",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "476f19c4d192d31ad15559b9385e95adfd7e3824875035e3ebbaf946fbbc1f4f"
+            ]
+          },
+          {
+            "groups": [
+              "element",
+              "media",
+              "profile"
+            ],
+            "groupSizes": [
+              5,
+              3,
+              3
+            ],
+            "groupSetHashes": [
+              "9f32ebec018f5271980e35278e4992861a0e53e64018767c258f4ff87cb65613",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2f5f12f49b32c03c65f88657846699394d51adad78f9cddeb73fb4496dbe4a40"
+            ],
+            "exactOrderEqual": false,
+            "legacyOrderHashes": [
+              "80801233fcb66b094910ecf68ba6a0e0ebc0ad1994d9592cc12926d744e7894d",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "8a8032a8ef7430781b05712d74998f22e03417d656d3665e6a4673a5647ca927"
+            ],
+            "concurrentOrderHashes": [
+              "f4b4a1fa17dd293f72f9949b2d1b86b73e9ffc2c1906431b421a50d75db5c9e4",
+              "32fd22ccb5b58a62fdec3afc3c8ef88acb7c63c0dbd5f0e527f6b1d647ca8e0e",
+              "2fd5d6bc68cb17415e8adcf0dbc48e0af1b9a54d078fa840d1021838f178ca23"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "originalProjectsUnchanged": true,
+  "inputFingerprints": [
+    {
+      "project": "/Users/huangyuming/Desktop/鸿蒙激励项目/StarMotionIsland",
+      "before": {
+        "paths": 187,
+        "pathSha256": "03efa2cd88c8e3ce585b37f2e8f430ad81cbdfa2329ed42eb856176c8c7e671d",
+        "metadataSha256": "0e8921b67a409f5d8b99e388994c3286c5f90fe5d49bead7948cb7e7beff5f2b",
+        "sourceAndElementContentFiles": 167,
+        "sourceAndElementContentSha256": "4be05e5d308f79a69756b9e01e4e7e4ddae4e08c8f90ee628f0e8bed779c2803"
+      },
+      "after": {
+        "paths": 187,
+        "pathSha256": "03efa2cd88c8e3ce585b37f2e8f430ad81cbdfa2329ed42eb856176c8c7e671d",
+        "metadataSha256": "0e8921b67a409f5d8b99e388994c3286c5f90fe5d49bead7948cb7e7beff5f2b",
+        "sourceAndElementContentFiles": 167,
+        "sourceAndElementContentSha256": "4be05e5d308f79a69756b9e01e4e7e4ddae4e08c8f90ee628f0e8bed779c2803"
+      }
+    },
+    {
+      "project": "/Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client",
+      "before": {
+        "paths": 45,
+        "pathSha256": "3d1e1cca2371bd79d323a4bf595c9b3730fafde209f31f77bceb4f7f9c323349",
+        "metadataSha256": "b70e022bca86527105e2d2b0f42b957790095bac24230bba5afb9e2c55879c03",
+        "sourceAndElementContentFiles": 27,
+        "sourceAndElementContentSha256": "764dbef6237da7b8f6e7b7a9128e3f4efa1c9eba7c1f9b098a4660f21f96651d"
+      },
+      "after": {
+        "paths": 45,
+        "pathSha256": "3d1e1cca2371bd79d323a4bf595c9b3730fafde209f31f77bceb4f7f9c323349",
+        "metadataSha256": "b70e022bca86527105e2d2b0f42b957790095bac24230bba5afb9e2c55879c03",
+        "sourceAndElementContentFiles": 27,
+        "sourceAndElementContentSha256": "764dbef6237da7b8f6e7b7a9128e3f4efa1c9eba7c1f9b098a4660f21f96651d"
+      }
+    },
+    {
+      "project": "/Users/huangyuming/Desktop/xingqu--/vpn_demo/client",
+      "before": {
+        "paths": 73,
+        "pathSha256": "6b0e64d4b8d9d13eb977c11aa55f2c901959c3e0d0ec50f97291ae2217bfc0e3",
+        "metadataSha256": "318ef44f53f9d529344bfe3f5cde63aa5293dda93b093cb469c9a5c1cb64b300",
+        "sourceAndElementContentFiles": 54,
+        "sourceAndElementContentSha256": "19eb19ed75c63f9a251044dcfe1622d2fee7ac847e88a04e6099b0a95d03439f"
+      },
+      "after": {
+        "paths": 73,
+        "pathSha256": "6b0e64d4b8d9d13eb977c11aa55f2c901959c3e0d0ec50f97291ae2217bfc0e3",
+        "metadataSha256": "318ef44f53f9d529344bfe3f5cde63aa5293dda93b093cb469c9a5c1cb64b300",
+        "sourceAndElementContentFiles": 54,
+        "sourceAndElementContentSha256": "19eb19ed75c63f9a251044dcfe1622d2fee7ac847e88a04e6099b0a95d03439f"
+      }
+    }
+  ],
+  "strategyCodeHashes": {
+    "before": {
+      "fileTracker": "5f4f6bc3ddd19d9696de0e292e74cb07ac99dea216d10551ca1e0d77b2019551",
+      "resourceIndexer": "1e39bf818c2e8bb1a96ea5b098cafb0885476a73b3ab1f4f744974b86cf99943",
+      "indexing": "efbd6e9fe092d837c4a90271875a7f249a82f69eb2de76d6ffd883d65d5164fa"
+    },
+    "after": {
+      "fileTracker": "522db6ad0dcf67aec67c726d025784a6137ccab377b419768b54043596871410",
+      "resourceIndexer": "745b9207cdebd25b3491c3f676f58d5b12dc6df4437f7060000994e338847423",
+      "indexing": "efbd6e9fe092d837c4a90271875a7f249a82f69eb2de76d6ffd883d65d5164fa"
+    }
+  },
+  "sourceRoot": "/Users/huangyuming/Desktop/createProjects/harmonyPlugins",
+  "baselineRoot": "/var/folders/kp/tc1nvl1n5w98dhhsytld3ckc0000gn/T/harmony-search-before-utzomu5u/tree",
+  "deliveryDecision": {
+    "projectUnion": "retained",
+    "resourceConcurrency": "not retained; resourceIndexer restored to the turn baseline because raw provider order was unstable",
+    "fullProductionIndexTiming": "not measured in this round yet"
+  }
+}
