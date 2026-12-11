@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-11
+
+> Summary: real-device debugging through HarmonyOS-use, an optional Rust analysis core, and the API upgrade advisor.
+> 摘要：基于 HarmonyOS-use 的真机调试、可选的 Rust 分析内核，以及 API 升级建议。
+
+### Added
+- Real-device setup: one summary, shown once per machine and from `HarmonyOS: Set Up Real-Device Debugging`, lists what is ready and what is missing, including the exact HarmonyOS-use package for this computer (macOS Apple silicon / Intel, Windows x64, Linux x64, or a source build) and which DevEco Studio / Command Line Tools build carries `hdc`. One button runs the matching installer.
+- Plug-in-and-deploy: plugging a USB phone into a HarmonyOS project offers `Deploy to Real Device`, which builds, installs, launches and waits for the first screen through HarmonyOS-use's `hm-mcp`. Deploys are cancellable; without `hm-mcp` the extension falls back to Build & Run.
+- ArkTS compiler errors and on-device crash stacks from a deploy appear in the Problems panel at the source line, with outer stack frames as related locations. Only new crashes of the current app are reported.
+- `harmony.hmosMcpPath` setting for a custom `hm-mcp` location.
+- Optional Rust analysis core behind `harmony.analysisEngine: "auto"` in trusted workspaces, with TypeScript fallback.
+- API upgrade advisor with a worker-thread scan, change-scope analysis and a review panel.
+
+### Changed
+- Device polling for the plug-in prompt pauses while the VS Code window is in the background.
+
 ## [0.8.3] - 2026-03-25
 
 > Summary: one-click emulator run hardening, real-smoke fixture alignment, and machine-environment diagnostics.

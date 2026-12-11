@@ -15,3 +15,5 @@ vitest.config.ts
 ARCHITECTURE.md
 .gitignore
 pnpm-lock.yaml
+dist/**/*.map
+tsconfig.e2e.json
