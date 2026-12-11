@@ -32,12 +32,9 @@ describe('stress: codeFixProvider coverage', () => {
   // We test indirectly through the diagnostic codes — ensuring each new
   // code has well-defined messages that a QuickFix can key on.
   
-  it('DEPRECATED_ROUTER diagnostic severity should be Information', () => {
-    const code = "import router from '@ohos.router';";
-    const diags = analyzeText(code);
-    const d = diags.find((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER);
-    expect(d).toBeDefined();
-    expect(d!.severity).toBe(2); // 2 = Information
+  it('keeps optional router modernization out of editor diagnostics', () => {
+    expect(analyzeText("import router from '@ohos.router'; router.back();")
+      .filter(d => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toEqual([]);
   });
 
   it('SANDBOX_HARDCODED_PATH diagnostic severity should be Warning', () => {
@@ -48,12 +45,7 @@ describe('stress: codeFixProvider coverage', () => {
     expect(d!.severity).toBe(1); // 1 = Warning
   });
 
-  it('DEPRECATED_ROUTER message should mention NavPathStack', () => {
-    const code = "import router from '@ohos.router';";
-    const diags = analyzeText(code);
-    const d = diags.find((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER);
-    expect(d!.message).toContain('NavPathStack');
-  });
+
 
   it('SANDBOX_HARDCODED_PATH message should mention getContext', () => {
     const code = 'const p = "/data/storage/el1/base/files/test.txt";';
@@ -62,25 +54,9 @@ describe('stress: codeFixProvider coverage', () => {
     expect(d!.message).toContain('getContext');
   });
 
-  it('DEPRECATED_ROUTER call diagnostic should contain the specific method name', () => {
-    const methods = ['pushUrl', 'replaceUrl', 'back', 'clear', 'getLength', 'getParams', 'getState'];
-    for (const method of methods) {
-      const code = `router.${method}();`;
-      const diags = analyzeText(code);
-      const d = diags.find((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER);
-      expect(d, `Expected diagnostic for router.${method}()`).toBeDefined();
-      expect(d!.message).toContain(method);
-    }
-  });
 
-  it('DEPRECATED_ROUTER should provide correct column range for import', () => {
-    const code = "import router from '@ohos.router';";
-    const diags = analyzeText(code);
-    const d = diags.find((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER);
-    expect(d!.line).toBe(0);
-    expect(d!.colStart).toBe(0);
-    expect(d!.colEnd).toBeGreaterThan(20);
-  });
+
+
 
   it('SANDBOX_HARDCODED_PATH should provide correct column range', () => {
     const code = '    let f = "/data/storage/el1/base/files/x.db";';
@@ -255,14 +231,14 @@ describe('stress: ArkTS TextMate grammar', () => {
 // =========================================================================
 
 describe('stress: cross-cutting diagnostic combinations', () => {
-  it('should fire DEPRECATED_ROUTER + SANDBOX_HARDCODED_PATH + ANY_TYPE in same file', () => {
+  it('keeps correctness diagnostics while omitting optional router upgrades', () => {
     const code = [
       "import router from '@ohos.router';",
       'let data: any = null;',
       'const path = "/data/storage/el1/base/files/test.txt";',
     ].join('\n');
     const diags = analyzeText(code);
-    expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toBe(true);
+    expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toBe(false);
     expect(diags.some((d) => d.code === DIAG_CODES.SANDBOX_HARDCODED_PATH)).toBe(true);
     expect(diags.some((d) => d.code === DIAG_CODES.ANY_TYPE)).toBe(true);
   });
@@ -335,14 +311,14 @@ describe('stress: cross-cutting diagnostic combinations', () => {
     ].join('\n');
     const diags = analyzeText(code);
     const codes = new Set(diags.map((d) => d.code));
-    expect(codes.has(DIAG_CODES.DEPRECATED_ROUTER)).toBe(true);
+    expect(codes.has(DIAG_CODES.DEPRECATED_ROUTER)).toBe(false);
     expect(codes.has(DIAG_CODES.SANDBOX_HARDCODED_PATH)).toBe(true);
     expect(codes.has(DIAG_CODES.ANY_TYPE)).toBe(true);
     expect(codes.has(DIAG_CODES.STATE_SHALLOW)).toBe(true);
     expect(codes.has(DIAG_CODES.FOREACH_PERF)).toBe(true);
     expect(codes.has(DIAG_CODES.BUILD_HEAVY)).toBe(true);
-    // Count total — should be >= 6 distinct rules firing
-    expect(codes.size).toBeGreaterThanOrEqual(6);
+    // Correctness and performance rules remain active independently of upgrades.
+    expect(codes.size).toBeGreaterThanOrEqual(5);
   });
 
   it('should handle 10000-line file without performance regression', () => {

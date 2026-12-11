@@ -24,6 +24,7 @@ let saveTextDocumentEmitter: EventEmitter<any>;
 let changeTextDocumentEmitter: EventEmitter<any>;
 let workspaceFoldersEmitter: EventEmitter<any>;
 let configurationEmitter: EventEmitter<any>;
+let workspaceTrustEmitter: EventEmitter<void>;
 let closeTerminalEmitter: EventEmitter<any>;
 
 export enum CompletionItemKind {
@@ -132,6 +133,7 @@ function resetWorkspaceEmitters(): void {
   changeTextDocumentEmitter = new EventEmitter<any>();
   workspaceFoldersEmitter = new EventEmitter<any>();
   configurationEmitter = new EventEmitter<any>();
+  workspaceTrustEmitter = new EventEmitter<void>();
   closeTerminalEmitter = new EventEmitter<any>();
 }
 
@@ -453,6 +455,7 @@ function createConfigurationEvent(changedKey: string) {
 }
 
 export const workspace = {
+  isTrusted: true,
   workspaceFolders: [] as any[],
   textDocuments: [] as any[],
   getConfiguration: (section?: string) => ({
@@ -485,6 +488,7 @@ export const workspace = {
   onDidChangeTextDocument: (listener: (event: any) => void) => changeTextDocumentEmitter.event(listener),
   onDidChangeWorkspaceFolders: (listener: (event: any) => void) => workspaceFoldersEmitter.event(listener),
   onDidChangeConfiguration: (listener: (event: any) => void) => configurationEmitter.event(listener),
+  onDidGrantWorkspaceTrust: (listener: () => void) => workspaceTrustEmitter.event(listener),
   fs: {
     stat: async (_uri: Uri) => ({ type: FileType.File }),
     readFile: async (_uri: Uri) => Buffer.from(''),
@@ -665,6 +669,14 @@ export function __setConfigurationValue(key: string, value: any): void {
   configurationValues.set(key, value);
 }
 
+export function __setWorkspaceTrusted(value: boolean): void {
+  const previous = workspace.isTrusted;
+  workspace.isTrusted = value;
+  if (!previous && value) {
+    workspaceTrustEmitter.fire();
+  }
+}
+
 export function __reset(): void {
   registeredCommands.clear();
   executedCommands.length = 0;
@@ -679,6 +691,7 @@ export function __reset(): void {
   nextQuickPickResult = undefined;
   nextOpenDialogResult = undefined;
   nextInputBoxResult = undefined;
+  workspace.isTrusted = true;
   workspace.workspaceFolders = [];
   workspace.textDocuments = [];
   window.activeTextEditor = undefined;
@@ -687,6 +700,7 @@ export function __reset(): void {
   changeTextDocumentEmitter.dispose();
   workspaceFoldersEmitter.dispose();
   configurationEmitter.dispose();
+  workspaceTrustEmitter.dispose();
   closeTerminalEmitter.dispose();
   resetWorkspaceEmitters();
 }

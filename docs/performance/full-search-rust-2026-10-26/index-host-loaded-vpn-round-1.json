@@ -1,0 +1,418 @@
+{
+  "vscode": "1.143.1",
+  "node": "v24.21.0",
+  "platform": "darwin-arm64",
+  "project": "/Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client",
+  "iterations": 20,
+  "warmup": 2,
+  "methodology": {
+    "scope": "Production HarmonyProjectFileTracker + ResourceIndexer bundled from the before snapshot and the final checkout, run inside an isolated VS Code host with real workspace.findFiles and workspace.fs reads.",
+    "cold": "Fresh engine, event bus, tracker and resource indexer per sample (Rust mode spawns a fresh native process); concurrent tracker and resource rebuild, as at activation.",
+    "warm": "Second explicit rebuild on the same instances (forced re-read; incremental caches warm).",
+    "order": "Four configurations rotated every iteration; OS/search-provider caches not reset.",
+    "correctness": "Tracked-file index must be identical for every sample. Resource entries must be identical except keys declared by several files, whose last-wins winner follows unstable provider URI order in both variants; those winners are reported per variant.",
+    "exclusions": "No extension activation, UI, tree rendering or diagnostics."
+  },
+  "resultHash": "254e91879aea29f4204f9128e78dce1f14aec74179da7ec90b50241864ee99f3",
+  "filesHash": "0e95c6608ea44afc9fdef7360e6660701b6c3b7f97784d74aaf8f3eb2f834cfe",
+  "resourceEntries": 27,
+  "orderDependentDuplicateKeys": {
+    "app.color.start_window_background": {
+      "before.typescript": {
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/main/resources/base/element/color.json": 9,
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/ohosTest/resources/base/element/color.json": 31
+      },
+      "before.rust": {
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/ohosTest/resources/base/element/color.json": 31,
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/main/resources/base/element/color.json": 9
+      },
+      "after.typescript": {
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/main/resources/base/element/color.json": 15,
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/ohosTest/resources/base/element/color.json": 25
+      },
+      "after.rust": {
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/ohosTest/resources/base/element/color.json": 32,
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/main/resources/base/element/color.json": 8
+      }
+    },
+    "app.media.icon": {
+      "before.typescript": {
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/ohosTest/resources/base/media/icon.png": 25,
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/main/resources/base/media/icon.png": 15
+      },
+      "before.rust": {
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/main/resources/base/media/icon.png": 10,
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/ohosTest/resources/base/media/icon.png": 30
+      },
+      "after.typescript": {
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/ohosTest/resources/base/media/icon.png": 25,
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/main/resources/base/media/icon.png": 15
+      },
+      "after.rust": {
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/ohosTest/resources/base/media/icon.png": 25,
+        "file:///Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client/entry/src/main/resources/base/media/icon.png": 15
+      }
+    }
+  },
+  "distinctResourceEntryOrders": 28,
+  "cold": {
+    "before.typescript": {
+      "samples": 20,
+      "totalMs": {
+        "p50": 265.597,
+        "p95": 619.189
+      },
+      "trackerMs": {
+        "p50": 265.595,
+        "p95": 619.186
+      },
+      "resourceMs": {
+        "p50": 112.47,
+        "p95": 242.803
+      },
+      "backends": [
+        "typescript"
+      ],
+      "rawTotalMs": [
+        289.224,
+        251.485,
+        294.842,
+        204.057,
+        211.094,
+        655.049,
+        248.998,
+        485.672,
+        215.807,
+        222.353,
+        416.177,
+        278.325,
+        244.659,
+        619.189,
+        252.434,
+        463.393,
+        194.133,
+        265.597,
+        232.121,
+        469.169
+      ]
+    },
+    "before.rust": {
+      "samples": 20,
+      "totalMs": {
+        "p50": 376.15,
+        "p95": 588.531
+      },
+      "trackerMs": {
+        "p50": 376.146,
+        "p95": 588.527
+      },
+      "resourceMs": {
+        "p50": 168.261,
+        "p95": 230.292
+      },
+      "backends": [
+        "rust"
+      ],
+      "rawTotalMs": [
+        588.531,
+        396.841,
+        379.352,
+        180.427,
+        263.1,
+        1141.296,
+        346.443,
+        275.991,
+        241.743,
+        376.15,
+        398.861,
+        510.123,
+        277.105,
+        415.902,
+        329.858,
+        511.913,
+        290.942,
+        487.049,
+        234.475,
+        235.308
+      ]
+    },
+    "after.typescript": {
+      "samples": 20,
+      "totalMs": {
+        "p50": 127.222,
+        "p95": 578.992
+      },
+      "trackerMs": {
+        "p50": 34.263,
+        "p95": 48.236
+      },
+      "resourceMs": {
+        "p50": 127.218,
+        "p95": 578.988
+      },
+      "backends": [
+        "typescript"
+      ],
+      "rawTotalMs": [
+        566.186,
+        578.992,
+        175.854,
+        90.379,
+        108.866,
+        114.282,
+        175.651,
+        175.109,
+        164.614,
+        140.537,
+        80.464,
+        127.222,
+        843.575,
+        203.67,
+        122.485,
+        81.466,
+        120.36,
+        114.495,
+        86.514,
+        115.067
+      ]
+    },
+    "after.rust": {
+      "samples": 20,
+      "totalMs": {
+        "p50": 141.198,
+        "p95": 546.488
+      },
+      "trackerMs": {
+        "p50": 45.034,
+        "p95": 91.628
+      },
+      "resourceMs": {
+        "p50": 141.194,
+        "p95": 546.484
+      },
+      "backends": [
+        "rust"
+      ],
+      "rawTotalMs": [
+        190.588,
+        228.077,
+        137.748,
+        113.174,
+        203.792,
+        546.488,
+        121.073,
+        141.198,
+        99.484,
+        130.565,
+        138.557,
+        160.233,
+        653.345,
+        345.095,
+        180.288,
+        82.172,
+        93.382,
+        103.598,
+        149.21,
+        101.77
+      ]
+    }
+  },
+  "warm": {
+    "before.typescript": {
+      "samples": 20,
+      "totalMs": {
+        "p50": 287.199,
+        "p95": 400.775
+      },
+      "trackerMs": {
+        "p50": 287.196,
+        "p95": 400.772
+      },
+      "resourceMs": {
+        "p50": 112.382,
+        "p95": 178.165
+      },
+      "backends": [
+        "typescript"
+      ],
+      "rawTotalMs": [
+        300.023,
+        252.666,
+        258.295,
+        216.588,
+        205.297,
+        324.392,
+        248.724,
+        338.935,
+        225.599,
+        206.103,
+        342.285,
+        358.406,
+        215.36,
+        716.282,
+        355.771,
+        400.775,
+        205.501,
+        287.199,
+        190.93,
+        361.381
+      ]
+    },
+    "before.rust": {
+      "samples": 20,
+      "totalMs": {
+        "p50": 327.728,
+        "p95": 856.019
+      },
+      "trackerMs": {
+        "p50": 327.726,
+        "p95": 856.017
+      },
+      "resourceMs": {
+        "p50": 104.522,
+        "p95": 339.687
+      },
+      "backends": [
+        "rust"
+      ],
+      "rawTotalMs": [
+        856.019,
+        450.899,
+        249.926,
+        193.97,
+        279.422,
+        730.102,
+        322.563,
+        528.776,
+        241.317,
+        243.137,
+        236.449,
+        804.298,
+        376.725,
+        331.062,
+        279.041,
+        310.917,
+        1361.514,
+        327.728,
+        216.076,
+        332.533
+      ]
+    },
+    "after.typescript": {
+      "samples": 20,
+      "totalMs": {
+        "p50": 111.4,
+        "p95": 307.628
+      },
+      "trackerMs": {
+        "p50": 36.481,
+        "p95": 70.365
+      },
+      "resourceMs": {
+        "p50": 111.396,
+        "p95": 307.624
+      },
+      "backends": [
+        "typescript"
+      ],
+      "rawTotalMs": [
+        225.853,
+        267.871,
+        86.632,
+        105.839,
+        100.14,
+        307.628,
+        125.824,
+        81.163,
+        124.678,
+        122.945,
+        76.436,
+        111.4,
+        380.911,
+        149.467,
+        109.634,
+        68.324,
+        106.959,
+        101.432,
+        109.554,
+        118.286
+      ]
+    },
+    "after.rust": {
+      "samples": 20,
+      "totalMs": {
+        "p50": 151.382,
+        "p95": 351.951
+      },
+      "trackerMs": {
+        "p50": 44.771,
+        "p95": 65.874
+      },
+      "resourceMs": {
+        "p50": 151.38,
+        "p95": 351.948
+      },
+      "backends": [
+        "rust"
+      ],
+      "rawTotalMs": [
+        247.096,
+        118.54,
+        141.305,
+        88.036,
+        141.017,
+        278.208,
+        97.36,
+        409.922,
+        188.492,
+        141.894,
+        189.564,
+        130.305,
+        351.951,
+        100.424,
+        117.534,
+        127.528,
+        151.382,
+        248.973,
+        162.665,
+        246.234
+      ]
+    }
+  },
+  "originalProjectUnchanged": true,
+  "inputFingerprint": {
+    "before": {
+      "paths": 49,
+      "metadataSha256": "675cb671a977433ce5c97e360435e817b912b6109385678af8b365e130f7a3c9",
+      "contentSha256": "3d7b8d4579766caa16359f90217a9c1afe54fa7413f9dac317268f8e2c7485ef"
+    },
+    "after": {
+      "paths": 49,
+      "metadataSha256": "675cb671a977433ce5c97e360435e817b912b6109385678af8b365e130f7a3c9",
+      "contentSha256": "3d7b8d4579766caa16359f90217a9c1afe54fa7413f9dac317268f8e2c7485ef"
+    }
+  },
+  "codeHashes": {
+    "before": {
+      "project/fileTracker.ts": "5f4f6bc3ddd19d9696de0e292e74cb07ac99dea216d10551ca1e0d77b2019551",
+      "resource/resourceIndexer.ts": "1e39bf818c2e8bb1a96ea5b098cafb0885476a73b3ab1f4f744974b86cf99943",
+      "analysis/engine.ts": "d204c11dfd9e70fb56980e8e3b00433e1f8de01671ba02273ae19e59cdfdd6e0",
+      "analysis/nativeClient.ts": "879ab1b9861e0b128c2344151e65c86fbd1a47aa5efb54bc4280ca6ad2d886d6",
+      "utils/indexing.ts": "efbd6e9fe092d837c4a90271875a7f249a82f69eb2de76d6ffd883d65d5164fa"
+    },
+    "after": {
+      "project/fileTracker.ts": "522db6ad0dcf67aec67c726d025784a6137ccab377b419768b54043596871410",
+      "resource/resourceIndexer.ts": "1e39bf818c2e8bb1a96ea5b098cafb0885476a73b3ab1f4f744974b86cf99943",
+      "analysis/engine.ts": "d204c11dfd9e70fb56980e8e3b00433e1f8de01671ba02273ae19e59cdfdd6e0",
+      "analysis/nativeClient.ts": "c49aa1905f91d558ed8561abb172a73259bc3164bee551d960dcbbeeaa842b27",
+      "utils/indexing.ts": "efbd6e9fe092d837c4a90271875a7f249a82f69eb2de76d6ffd883d65d5164fa"
+    }
+  },
+  "sourceRoot": "/Users/huangyuming/Desktop/createProjects/harmonyPlugins",
+  "baselineRoot": "/var/folders/kp/tc1nvl1n5w98dhhsytld3ckc0000gn/T/harmony-search-before-utzomu5u/tree",
+  "loadAverage": [
+    88.24951171875,
+    195.84228515625,
+    258.96142578125
+  ]
+}

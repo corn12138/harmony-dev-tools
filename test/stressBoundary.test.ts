@@ -39,64 +39,64 @@ describe('stress: diagnosticProvider boundary coverage', () => {
   // DEPRECATED_ROUTER — boundary cases
   // -----------------------------------------------------------------------
   describe('DEPRECATED_ROUTER boundary', () => {
-    it('should detect import router from @ohos.router with double quotes', () => {
+    it('should keep editing quiet for import router from @ohos.router with double quotes', () => {
       const code = 'import router from "@ohos.router";';
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toBe(false);
     });
 
-    it('should detect import router from @ohos.router with single quotes', () => {
+    it('should keep editing quiet for import router from @ohos.router with single quotes', () => {
       const code = "import router from '@ohos.router';";
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toBe(false);
     });
 
-    it('should detect destructured import from @ohos.router', () => {
+    it('should keep editing quiet for destructured import from @ohos.router', () => {
       const code = "import { Router } from '@ohos.router';";
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toBe(false);
     });
 
-    it('should detect router.pushUrl call', () => {
+    it('should keep editing quiet for router.pushUrl call', () => {
       const code = "router.pushUrl({ url: 'pages/Detail' });";
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('pushUrl'))).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('pushUrl'))).toBe(false);
     });
 
-    it('should detect router.replaceUrl call', () => {
+    it('should keep editing quiet for router.replaceUrl call', () => {
       const code = "router.replaceUrl({ url: 'pages/Home' });";
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('replaceUrl'))).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('replaceUrl'))).toBe(false);
     });
 
-    it('should detect router.back call', () => {
+    it('should keep editing quiet for router.back call', () => {
       const code = 'router.back();';
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('back'))).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('back'))).toBe(false);
     });
 
-    it('should detect router.pushNamedRoute call', () => {
+    it('should keep editing quiet for router.pushNamedRoute call', () => {
       const code = "router.pushNamedRoute({ name: 'detail' });";
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('pushNamedRoute'))).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('pushNamedRoute'))).toBe(false);
     });
 
-    it('should detect router.getParams call', () => {
+    it('should keep editing quiet for router.getParams call', () => {
       const code = 'const params = router.getParams();';
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('getParams'))).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('getParams'))).toBe(false);
     });
 
-    it('should detect router.getLength call', () => {
+    it('should keep editing quiet for router.getLength call', () => {
       const code = 'const len = router.getLength();';
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('getLength'))).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('getLength'))).toBe(false);
     });
 
-    it('should detect router.clear call', () => {
+    it('should keep editing quiet for router.clear call', () => {
       const code = 'router.clear();';
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('clear'))).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('clear'))).toBe(false);
     });
 
     it('should NOT flag router import in block comment', () => {
@@ -123,32 +123,32 @@ describe('stress: diagnosticProvider boundary coverage', () => {
       expect(diags.filter((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toHaveLength(0);
     });
 
-    it('should detect both import AND call in same file', () => {
+    it('should keep editing quiet for imports and calls', () => {
       const code = [
         "import router from '@ohos.router';",
         "router.pushUrl({ url: 'pages/Detail' });",
       ].join('\n');
       const diags = analyzeText(code);
       const routerDiags = diags.filter((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER);
-      expect(routerDiags.length).toBeGreaterThanOrEqual(2);
+      expect(routerDiags).toHaveLength(0);
     });
 
-    it('should detect router.showAlertBeforeBackPage call', () => {
+    it('should keep editing quiet for router.showAlertBeforeBackPage call', () => {
       const code = "router.showAlertBeforeBackPage({ message: 'confirm?' });";
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('showAlertBeforeBackPage'))).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('showAlertBeforeBackPage'))).toBe(false);
     });
 
-    it('should detect router.hideAlertBeforeBackPage call', () => {
+    it('should keep editing quiet for router.hideAlertBeforeBackPage call', () => {
       const code = 'router.hideAlertBeforeBackPage();';
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('hideAlertBeforeBackPage'))).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('hideAlertBeforeBackPage'))).toBe(false);
     });
 
-    it('should detect router.getState call', () => {
+    it('should keep editing quiet for router.getState call', () => {
       const code = 'const state = router.getState();';
       const diags = analyzeText(code);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('getState'))).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER && d.message.includes('getState'))).toBe(false);
     });
   });
 
@@ -259,7 +259,7 @@ describe('stress: diagnosticProvider boundary coverage', () => {
       const code = lines.join('\n');
       const diags = analyzeText(code);
       expect(Array.isArray(diags)).toBe(true);
-      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toBe(true);
+      expect(diags.some((d) => d.code === DIAG_CODES.DEPRECATED_ROUTER)).toBe(false);
     });
 
     it('should handle deeply nested braces', () => {

@@ -6,6 +6,7 @@ import {
   sendKeyEvent,
   sendLongPress,
 } from '../debug/uiInspector';
+import { buildWebviewContentSecurityPolicy, createNonce, toSafeInteger } from '../utils/security';
 import { ensureConnectedDevice, getActiveDeviceId, setActiveDeviceId } from './devices';
 
 let panel: vscode.WebviewPanel | undefined;
@@ -15,10 +16,8 @@ let currentFps = 2;
 let currentDeviceId: string | undefined;
 let framePending = false;
 
-/**
- * Open the Device Mirror panel. Optionally target a specific device.
- * If no device is specified, uses the current active device or asks the user to choose one.
- */
+const MIRROR_KEYS = new Set(['Back', 'Home', 'Recent', 'VolumeUp', 'VolumeDown', 'Power']);
+
 export async function openDeviceMirror(deviceId?: string): Promise<void> {
   if (!deviceId) {
     const preferredId = getActiveDeviceId() ?? currentDeviceId;
@@ -45,7 +44,7 @@ export async function openDeviceMirror(deviceId?: string): Promise<void> {
     'harmonyDeviceMirror',
     currentDeviceId ? `Mirror: ${currentDeviceId}` : 'Device Mirror',
     vscode.ViewColumn.Beside,
-    { enableScripts: true, retainContextWhenHidden: true }
+    { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] },
   );
 
   panel.iconPath = new vscode.ThemeIcon('device-mobile');
@@ -58,28 +57,33 @@ export async function openDeviceMirror(deviceId?: string): Promise<void> {
   });
 
   panel.webview.onDidReceiveMessage(async (msg) => {
+    const parsed = parseMirrorMessage(msg);
+    if (!parsed) {
+      return;
+    }
+
     try {
-      switch (msg.command) {
+      switch (parsed.command) {
         case 'touch':
-          await sendTouchInput(msg.x, msg.y, currentDeviceId);
+          await sendTouchInput(parsed.x, parsed.y, currentDeviceId);
           break;
         case 'swipe':
-          await sendSwipeInput(msg.x1, msg.y1, msg.x2, msg.y2, msg.duration, currentDeviceId);
+          await sendSwipeInput(parsed.x1, parsed.y1, parsed.x2, parsed.y2, parsed.duration, currentDeviceId);
           break;
         case 'longpress':
-          await sendLongPress(msg.x, msg.y, msg.duration, currentDeviceId);
+          await sendLongPress(parsed.x, parsed.y, parsed.duration, currentDeviceId);
           break;
         case 'key':
-          await sendKeyEvent(msg.key, currentDeviceId);
+          await sendKeyEvent(parsed.key, currentDeviceId);
           break;
         case 'startStream':
-          startStreaming(msg.fps || 2);
+          startStreaming(parsed.fps ?? 2);
           break;
         case 'stopStream':
           stopStreaming();
           break;
         case 'setFps':
-          setStreamFps(msg.fps);
+          setStreamFps(parsed.fps);
           break;
         case 'refresh':
           await pushFrame();
@@ -90,7 +94,7 @@ export async function openDeviceMirror(deviceId?: string): Promise<void> {
     }
   });
 
-  panel.webview.html = getMirrorHtml();
+  panel.webview.html = getMirrorHtml(panel.webview);
 
   const firstFrame = await captureScreenshot(currentDeviceId, 'jpeg');
   if (!firstFrame && panel) {
@@ -111,7 +115,9 @@ function startStreaming(fps: number): void {
   isStreaming = true;
   currentFps = Math.max(1, Math.min(fps, 5));
   const interval = Math.round(1000 / currentFps);
-  refreshTimer = setInterval(() => pushFrame(), interval);
+  refreshTimer = setInterval(() => {
+    void pushFrame();
+  }, interval);
   panel?.webview.postMessage({ command: 'streamStatus', active: true, fps: currentFps });
 }
 
@@ -145,11 +151,15 @@ async function pushFrame(): Promise<void> {
   }
 }
 
-function getMirrorHtml(): string {
+function getMirrorHtml(webview: vscode.Webview): string {
+  const nonce = createNonce();
+  const csp = buildWebviewContentSecurityPolicy(webview.cspSource, nonce);
+
   return `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -158,7 +168,6 @@ function getMirrorHtml(): string {
     display: flex; flex-direction: column; height: 100vh; overflow: hidden;
     user-select: none;
   }
-
   .toolbar {
     height: 40px; background: #2d2d2d; border-bottom: 1px solid #444;
     display: flex; align-items: center; padding: 0 12px; gap: 6px; flex-shrink: 0;
@@ -176,22 +185,18 @@ function getMirrorHtml(): string {
     background: #3c3c3c; color: #ccc; border: 1px solid #555;
     padding: 2px 6px; border-radius: 3px; font-size: 12px;
   }
-
   .mirror-container {
     flex: 1; display: flex; justify-content: center; align-items: flex-start;
     overflow: auto; padding: 12px;
   }
-
   .device-frame {
     position: relative; border: 3px solid #555; border-radius: 24px;
     overflow: hidden; background: #000; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
     cursor: crosshair;
   }
-
   #mirrorCanvas {
     display: block; width: 100%; height: 100%;
   }
-
   .touch-indicator {
     position: absolute; width: 40px; height: 40px; border-radius: 50%;
     border: 2px solid rgba(10, 89, 247, 0.7);
@@ -200,7 +205,6 @@ function getMirrorHtml(): string {
     opacity: 0; transition: opacity 0.1s;
   }
   .touch-indicator.visible { opacity: 1; }
-
   .key-bar {
     height: 48px; background: #252525; border-top: 1px solid #444;
     display: flex; align-items: center; justify-content: center; gap: 16px; flex-shrink: 0;
@@ -212,7 +216,6 @@ function getMirrorHtml(): string {
   }
   .key-bar button:hover { background: #4c4c4c; }
   .key-bar button:active { background: #0A59F7; color: #fff; }
-
   .status-bar {
     height: 24px; background: #252525; border-top: 1px solid #333;
     display: flex; align-items: center; padding: 0 12px;
@@ -221,27 +224,23 @@ function getMirrorHtml(): string {
   .status-dot { width: 6px; height: 6px; border-radius: 50%; }
   .status-dot.on { background: #4caf50; }
   .status-dot.off { background: #f44336; }
-  .no-device {
-    color: #888; font-size: 14px; text-align: center; padding: 60px 20px;
-  }
-  .no-device .icon { font-size: 48px; margin-bottom: 12px; }
 </style>
 </head>
 <body>
   <div class="toolbar">
     <span class="title">Device Mirror</span>
-    <button onclick="refresh()" title="Refresh">&#x21BB;</button>
-    <button id="streamBtn" class="active" onclick="toggleStream()" title="Toggle streaming">&#x25B6; Live</button>
+    <button type="button" id="refreshBtn" title="Refresh">&#x21BB;</button>
+    <button type="button" id="streamBtn" class="active" title="Toggle streaming">&#x25B6; Live</button>
     <div class="sep"></div>
     <span class="fps-label">FPS:</span>
-    <select id="fpsSelect" onchange="changeFps(this.value)">
+    <select id="fpsSelect">
       <option value="1">1</option>
       <option value="2" selected>2</option>
       <option value="3">3</option>
       <option value="5">5</option>
     </select>
     <div class="sep"></div>
-    <button onclick="fitToWindow()" title="Fit to window">&#x2922;</button>
+    <button type="button" id="fitBtn" title="Fit to window">&#x2922;</button>
   </div>
 
   <div class="mirror-container" id="container">
@@ -252,13 +251,13 @@ function getMirrorHtml(): string {
   </div>
 
   <div class="key-bar">
-    <button onclick="sendKey('Back')" title="Back">&#x25C0;</button>
-    <button onclick="sendKey('Home')" title="Home">&#x25CB;</button>
-    <button onclick="sendKey('Recent')" title="Recent Apps">&#x25A1;</button>
+    <button type="button" data-key="Back" title="Back">&#x25C0;</button>
+    <button type="button" data-key="Home" title="Home">&#x25CB;</button>
+    <button type="button" data-key="Recent" title="Recent Apps">&#x25A1;</button>
     <div class="sep" style="height:28px"></div>
-    <button onclick="sendKey('VolumeUp')" title="Volume Up">&#x1F50A;</button>
-    <button onclick="sendKey('VolumeDown')" title="Volume Down">&#x1F509;</button>
-    <button onclick="sendKey('Power')" title="Power">&#x23FB;</button>
+    <button type="button" data-key="VolumeUp" title="Volume Up">&#x1F50A;</button>
+    <button type="button" data-key="VolumeDown" title="Volume Down">&#x1F509;</button>
+    <button type="button" data-key="Power" title="Power">&#x23FB;</button>
   </div>
 
   <div class="status-bar">
@@ -268,14 +267,18 @@ function getMirrorHtml(): string {
     <span id="resInfo"></span>
   </div>
 
-  <script>
+  <script nonce="${nonce}">
     const vscodeApi = acquireVsCodeApi();
     const canvas = document.getElementById('mirrorCanvas');
     const ctx = canvas.getContext('2d');
     const frame = document.getElementById('deviceFrame');
     const indicator = document.getElementById('touchIndicator');
+    const container = document.getElementById('container');
+    const streamBtn = document.getElementById('streamBtn');
+    const fpsSelect = document.getElementById('fpsSelect');
 
-    let deviceWidth = 0, deviceHeight = 0;
+    let deviceWidth = 0;
+    let deviceHeight = 0;
     let streaming = true;
     let frameCount = 0;
     let lastFpsTime = Date.now();
@@ -302,25 +305,67 @@ function getMirrorHtml(): string {
       }
     };
 
-    function toDeviceCoords(e) {
+    function toDeviceCoords(event) {
       const rect = canvas.getBoundingClientRect();
       const scaleX = deviceWidth / rect.width;
       const scaleY = deviceHeight / rect.height;
       return {
-        x: (e.clientX - rect.left) * scaleX,
-        y: (e.clientY - rect.top) * scaleY
+        x: (event.clientX - rect.left) * scaleX,
+        y: (event.clientY - rect.top) * scaleY,
       };
     }
 
-    canvas.addEventListener('mousedown', (e) => {
-      const pos = toDeviceCoords(e);
+    function showIndicator(x, y) {
+      indicator.style.left = x + 'px';
+      indicator.style.top = y + 'px';
+      indicator.classList.add('visible');
+    }
+
+    function hideIndicator() {
+      indicator.classList.remove('visible');
+    }
+
+    function fitToWindow() {
+      if (!deviceWidth || !deviceHeight) return;
+      const maxH = container.clientHeight - 24;
+      const maxW = container.clientWidth - 24;
+      const aspect = deviceWidth / deviceHeight;
+      let width;
+      let height;
+      if (maxH * aspect <= maxW) {
+        height = maxH;
+        width = height * aspect;
+      } else {
+        width = maxW;
+        height = width / aspect;
+      }
+      frame.style.width = width + 'px';
+      frame.style.height = height + 'px';
+    }
+
+    function toggleStream() {
+      streaming = !streaming;
+      if (streaming) {
+        streamBtn.classList.add('active');
+        streamBtn.innerHTML = '&#x25B6; Live';
+        vscodeApi.postMessage({ command: 'startStream', fps: parseInt(fpsSelect.value, 10) });
+      } else {
+        streamBtn.classList.remove('active');
+        streamBtn.innerHTML = '&#x23F8; Paused';
+        vscodeApi.postMessage({ command: 'stopStream' });
+      }
+    }
+
+    canvas.addEventListener('mousedown', (event) => {
+      const pos = toDeviceCoords(event);
       swipeStart = { x: pos.x, y: pos.y, time: Date.now() };
-      showIndicator(e.clientX - canvas.getBoundingClientRect().left, e.clientY - canvas.getBoundingClientRect().top);
+      const rect = canvas.getBoundingClientRect();
+      showIndicator(event.clientX - rect.left, event.clientY - rect.top);
     });
 
-    canvas.addEventListener('mouseup', (e) => {
+    canvas.addEventListener('mouseup', (event) => {
       if (!swipeStart) return;
-      const pos = toDeviceCoords(e);
+      const pos = toDeviceCoords(event);
       const dx = pos.x - swipeStart.x;
       const dy = pos.y - swipeStart.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -335,70 +380,57 @@ function getMirrorHtml(): string {
       } else {
         vscodeApi.postMessage({
           command: 'swipe',
-          x1: swipeStart.x, y1: swipeStart.y,
-          x2: pos.x, y2: pos.y,
-          duration: Math.max(300, Math.min(duration, 2000))
+          x1: swipeStart.x,
+          y1: swipeStart.y,
+          x2: pos.x,
+          y2: pos.y,
+          duration: Math.max(300, Math.min(duration, 2000)),
         });
       }
       swipeStart = null;
       hideIndicator();
     });
 
-    function showIndicator(x, y) {
-      indicator.style.left = x + 'px';
-      indicator.style.top = y + 'px';
-      indicator.classList.add('visible');
-    }
-    function hideIndicator() {
-      indicator.classList.remove('visible');
-    }
+    canvas.addEventListener('mouseleave', () => {
+      swipeStart = null;
+      hideIndicator();
+    });
 
-    function sendKey(key) {
-      vscodeApi.postMessage({ command: 'key', key });
-    }
-
-    function refresh() {
+    document.getElementById('refreshBtn')?.addEventListener('click', () => {
       vscodeApi.postMessage({ command: 'refresh' });
-    }
+    });
 
-    function toggleStream() {
-      streaming = !streaming;
-      const btn = document.getElementById('streamBtn');
-      if (streaming) {
-        btn.classList.add('active');
-        btn.innerHTML = '&#x25B6; Live';
-        vscodeApi.postMessage({ command: 'startStream', fps: parseInt(document.getElementById('fpsSelect').value) });
-      } else {
-        btn.classList.remove('active');
-        btn.innerHTML = '&#x23F8; Paused';
-        vscodeApi.postMessage({ command: 'stopStream' });
-      }
-    }
+    streamBtn?.addEventListener('click', () => {
+      toggleStream();
+    });
 
-    function changeFps(val) {
-      vscodeApi.postMessage({ command: 'setFps', fps: parseInt(val) });
-    }
+    document.getElementById('fitBtn')?.addEventListener('click', () => {
+      fitToWindow();
+    });
 
-    function fitToWindow() {
-      if (!deviceWidth || !deviceHeight) return;
-      const container = document.getElementById('container');
-      const maxH = container.clientHeight - 24;
-      const maxW = container.clientWidth - 24;
-      const aspect = deviceWidth / deviceHeight;
-      let w, h;
-      if (maxH * aspect <= maxW) {
-        h = maxH; w = h * aspect;
-      } else {
-        w = maxW; h = w / aspect;
-      }
-      frame.style.width = w + 'px';
-      frame.style.height = h + 'px';
-    }
+    fpsSelect?.addEventListener('change', () => {
+      vscodeApi.postMessage({ command: 'setFps', fps: parseInt(fpsSelect.value, 10) });
+    });
 
-    window.addEventListener('resize', () => fitToWindow());
+    document.querySelectorAll('[data-key]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const key = button.getAttribute('data-key');
+        if (key) {
+          vscodeApi.postMessage({ command: 'key', key });
+        }
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      fitToWindow();
+    });
 
     window.addEventListener('message', (event) => {
       const msg = event.data;
+      if (!msg || typeof msg !== 'object') {
+        return;
+      }
+
       switch (msg.command) {
         case 'frame': {
           const mimeType = msg.format === 'jpeg' ? 'image/jpeg' : 'image/png';
@@ -408,14 +440,13 @@ function getMirrorHtml(): string {
           break;
         }
         case 'streamStatus': {
-          streaming = msg.active;
-          const btn = document.getElementById('streamBtn');
-          if (msg.active) {
-            btn.classList.add('active');
-            btn.innerHTML = '&#x25B6; Live';
+          streaming = Boolean(msg.active);
+          if (streaming) {
+            streamBtn.classList.add('active');
+            streamBtn.innerHTML = '&#x25B6; Live';
           } else {
-            btn.classList.remove('active');
-            btn.innerHTML = '&#x23F8; Paused';
+            streamBtn.classList.remove('active');
+            streamBtn.innerHTML = '&#x23F8; Paused';
           }
           break;
         }
@@ -444,4 +475,70 @@ function getMirrorHtml(): string {
   </script>
 </body>
 </html>`;
+}
+
+function parseMirrorMessage(
+  msg: unknown,
+):
+  | { command: 'refresh' | 'stopStream' }
+  | { command: 'touch'; x: number; y: number }
+  | { command: 'swipe'; x1: number; y1: number; x2: number; y2: number; duration: number }
+  | { command: 'longpress'; x: number; y: number; duration: number }
+  | { command: 'key'; key: string }
+  | { command: 'startStream'; fps?: number }
+  | { command: 'setFps'; fps: number }
+  | undefined {
+  if (!msg || typeof msg !== 'object') {
+    return undefined;
+  }
+
+  const command = (msg as { command?: unknown }).command;
+  if (command === 'refresh' || command === 'stopStream') {
+    return { command };
+  }
+
+  if (command === 'touch') {
+    const x = toSafeInteger((msg as { x?: unknown }).x, { min: 0, max: 100_000 });
+    const y = toSafeInteger((msg as { y?: unknown }).y, { min: 0, max: 100_000 });
+    return x !== undefined && y !== undefined ? { command, x, y } : undefined;
+  }
+
+  if (command === 'swipe') {
+    const x1 = toSafeInteger((msg as { x1?: unknown }).x1, { min: 0, max: 100_000 });
+    const y1 = toSafeInteger((msg as { y1?: unknown }).y1, { min: 0, max: 100_000 });
+    const x2 = toSafeInteger((msg as { x2?: unknown }).x2, { min: 0, max: 100_000 });
+    const y2 = toSafeInteger((msg as { y2?: unknown }).y2, { min: 0, max: 100_000 });
+    const duration = toSafeInteger((msg as { duration?: unknown }).duration, { min: 1, max: 5_000 });
+    return x1 !== undefined && y1 !== undefined && x2 !== undefined && y2 !== undefined && duration !== undefined
+      ? { command, x1, y1, x2, y2, duration }
+      : undefined;
+  }
+
+  if (command === 'longpress') {
+    const x = toSafeInteger((msg as { x?: unknown }).x, { min: 0, max: 100_000 });
+    const y = toSafeInteger((msg as { y?: unknown }).y, { min: 0, max: 100_000 });
+    const duration = toSafeInteger((msg as { duration?: unknown }).duration, { min: 1, max: 5_000 });
+    return x !== undefined && y !== undefined && duration !== undefined
+      ? { command, x, y, duration }
+      : undefined;
+  }
+
+  if (command === 'key') {
+    const key = (msg as { key?: unknown }).key;
+    return typeof key === 'string' && MIRROR_KEYS.has(key)
+      ? { command, key }
+      : undefined;
+  }
+
+  if (command === 'startStream') {
+    const fps = toSafeInteger((msg as { fps?: unknown }).fps, { min: 1, max: 5 });
+    return fps !== undefined ? { command, fps } : { command };
+  }
+
+  if (command === 'setFps') {
+    const fps = toSafeInteger((msg as { fps?: unknown }).fps, { min: 1, max: 5 });
+    return fps !== undefined ? { command, fps } : undefined;
+  }
+
+  return undefined;
 }

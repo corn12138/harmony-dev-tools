@@ -1,0 +1,13 @@
+[package]
+name = "harmony-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde_json = { version = "=1.0.154", features = ["preserve_order", "float_roundtrip"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+

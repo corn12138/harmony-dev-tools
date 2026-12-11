@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "HarmonyOS Build Profile",
-  "description": "HarmonyOS 构建配置文件 / Build configuration file (supports legacy compileSdkVersion and modern targetSdkVersion projects)",
+  "description": "HarmonyOS 构建配置文件 / Build configuration file (supports compile, target, and compatible SDK versions, including API 26.0.0)",
   "type": "object",
   "properties": {
     "app": {
@@ -39,9 +39,9 @@
             "properties": {
               "name": { "type": "string", "description": "产品名称 (default/free/paid)" },
               "signingConfig": { "type": "string" },
-              "compatibleSdkVersion": { "type": ["string", "number"], "description": "最低兼容 SDK 版本 (e.g., 14 or '5.0.5(17)')" },
-              "targetSdkVersion": { "type": ["string", "number"], "description": "目标 SDK 版本 (e.g., '6.0.0(20)' or '6.0.2(22)')" },
-              "compileSdkVersion": { "type": ["string", "number"], "description": "旧版编译 SDK 版本 (legacy, e.g., 14)" },
+              "compatibleSdkVersion": { "type": ["string", "number"], "description": "最低兼容 SDK，应用不能安装在更低版本设备上 / Minimum SDK required to install and run the application (e.g., 14, '5.0.5(17)', or '26.0.0')" },
+              "targetSdkVersion": { "type": ["string", "number"], "description": "隔离 API 行为变更的目标 SDK，须满足 compatibleSdkVersion <= targetSdkVersion <= compileSdkVersion；省略时跟随编译 SDK / Target SDK for behavior compatibility; defaults to compile SDK (e.g., '6.0.0(20)' or '26.0.0')" },
+              "compileSdkVersion": { "type": ["string", "number"], "description": "编译所用 SDK；HarmonyOS 工程省略时使用 DevEco Studio 内置 SDK / SDK used for compilation; HarmonyOS projects default to the bundled SDK when omitted (e.g., 14, '6.0.0(20)', or '26.0.0')" },
               "runtimeOS": { "type": "string", "enum": ["HarmonyOS", "OpenHarmony"] },
               "bundleName": { "type": "string", "description": "应用包名 / Bundle name (API 13+)" },
               "buildOption": {
@@ -52,7 +52,12 @@
                     "type": "object",
                     "properties": {
                       "caseSensitiveCheck": { "type": "boolean", "description": "大小写敏感检查" },
-                      "useNormalizedOHMUrl": { "type": "boolean", "description": "使用标准化 OHM URL (API 14+)" }
+                      "useNormalizedOHMUrl": { "type": "boolean", "description": "使用标准化 OHM URL (API 14+)" },
+                      "apiCompatibilityCheck": {
+                        "type": "string",
+                        "enum": ["warn", "error"],
+                        "description": "DevEco Studio 26.0.0 新增：调用 API 起始版本高于 compatibleSdkVersion 时的构建检查级别，warn（默认）告警，error 报错 / Since DevEco Studio 26.0.0: build check level for APIs introduced after compatibleSdkVersion; warn (default) or error"
+                      }
                     }
                   }
                 }

@@ -11,6 +11,9 @@ export function run(): Promise<void> {
   });
 
   const testsRoot = path.resolve(__dirname, '.');
+  if (process.env.HARMONY_TEST_GREP) {
+    mocha.grep(process.env.HARMONY_TEST_GREP);
+  }
 
   return new Promise((c, e) => {
     try {

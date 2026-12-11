@@ -2,7 +2,7 @@
   "name": "harmony-dev-tools",
   "displayName": "HarmonyOS Dev Tools",
   "description": "Build, run, debug, inspect, and validate HarmonyOS apps directly in VS Code",
-  "version": "0.8.3",
+  "version": "0.9.0",
   "publisher": "corn12138",
   "license": "MIT",
   "icon": "resources/icons/icon.png",
@@ -38,6 +38,12 @@
   "activationEvents": [
     "workspaceContains:**/build-profile.json5"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode, commands that execute local toolchains, interact with devices, or launch external processes are disabled until the workspace is trusted."
+    }
+  },
   "contributes": {
     "languages": [
       {
@@ -312,10 +318,27 @@
         "icon": "$(debug-stop)"
       },
       {
+        "command": "harmony.setupRealDevice",
+        "title": "Set Up Real-Device Debugging",
+        "category": "HarmonyOS",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "harmony.deployToRealDevice",
+        "title": "Deploy to Real Device (HarmonyOS-use)",
+        "category": "HarmonyOS",
+        "icon": "$(rocket)"
+      },
+      {
         "command": "harmony.checkEnvironment",
         "title": "Check SDK / HDC Environment",
         "category": "HarmonyOS",
         "icon": "$(checklist)"
+      },
+      {
+        "command": "harmony.openUpgradeAdvisor",
+        "title": "查看 API 升级建议",
+        "category": "HarmonyOS"
       }
     ],
     "viewsContainers": {
@@ -474,9 +497,16 @@
     "configuration": {
       "title": "HarmonyOS Dev Tools",
       "properties": {
+        "harmony.analysisEngine": {
+          "type": "string",
+          "enum": ["auto", "typescript"],
+          "default": "typescript",
+          "description": "Engine for resource analysis, project indexing and the manual upgrade advisor's router-import scan. TypeScript preserves the default behavior. Auto opts into the bundled Rust core in trusted workspaces when available, with TypeScript fallback."
+        },
         "harmony.sdkPath": {
           "type": "string",
           "default": "",
+          "scope": "machine",
           "description": "Path to HarmonyOS/OpenHarmony SDK root directory"
         },
         "harmony.sdkSearchPaths": {
@@ -485,12 +515,20 @@
             "type": "string"
           },
           "default": [],
+          "scope": "machine",
           "description": "Additional local directories to search for HarmonyOS/OpenHarmony SDK roots before falling back to auto-detection."
         },
         "harmony.hdcPath": {
           "type": "string",
           "default": "",
+          "scope": "machine",
           "description": "Custom path to the HDC executable. Leave empty to auto-detect."
+        },
+        "harmony.hmosMcpPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Path to the HarmonyOS-use `hm-mcp` executable. Leave empty to look in ~/.local/bin, ~/.cargo/bin and PATH."
         },
         "harmony.commandLineToolsSearchPaths": {
           "type": "array",
@@ -498,16 +536,19 @@
             "type": "string"
           },
           "default": [],
+          "scope": "machine",
           "description": "Additional local directories to search for HarmonyOS command-line-tools before falling back to the default install locations."
         },
         "harmony.hvigorPath": {
           "type": "string",
           "default": "",
+          "scope": "machine",
           "description": "Custom path to the hvigor executable. Leave empty to prefer project ./hvigorw and auto-detect DevEco Studio hvigor as fallback."
         },
         "harmony.emulatorPath": {
           "type": "string",
           "default": "",
+          "scope": "machine",
           "description": "Custom path to the DevEco emulator executable. Leave empty to auto-detect common DevEco Studio install locations."
         },
         "harmony.emulatorSearchPaths": {
@@ -516,6 +557,7 @@
             "type": "string"
           },
           "default": [],
+          "scope": "machine",
           "description": "Additional local directories to search for emulator instances or deployed roots before falling back to the default HarmonyOS emulator locations."
         },
         "harmony.devEcoStudioSearchPaths": {
@@ -524,11 +566,13 @@
             "type": "string"
           },
           "default": [],
+          "scope": "machine",
           "description": "Additional DevEco Studio installation roots to search when auto-detecting SDK, hvigor, command-line-tools, and emulator binaries."
         },
         "harmony.devToolsBrowserPath": {
           "type": "string",
           "default": "",
+          "scope": "machine",
           "description": "Custom path to the Chrome or Edge executable used for WebView DevTools. Leave empty to auto-detect a local Chrome/Edge install and otherwise fall back to the system browser."
         },
         "harmony.wifiDefaultPort": {
@@ -544,6 +588,7 @@
             "type": "string"
           },
           "default": [],
+          "scope": "machine",
           "description": "Additional local directories to scan for HarmonyOS signing materials (.p7b/.p12/.cer). The default ~/.ohos/config and ~/.ohos/config/openharmony locations are always included."
         },
         "harmony.autoFormatOnSave": {
@@ -597,6 +642,15 @@
           "type": "boolean",
           "default": true,
           "description": "Show OHPM dependency insights, latest-version hints, and outdated package warnings"
+        },
+        "harmony.upgradeAdvisor.mode": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "off"
+          ],
+          "default": "manual",
+          "description": "API 升级建议仅手动分析；off 关闭面板及分析。不会在输入、保存或构建时扫描。"
         }
       }
     },
@@ -688,11 +742,21 @@
     ]
   },
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --outdir=dist --external:vscode --format=cjs --platform=node --target=es2022 --sourcemap",
+    "vscode:prepublish": "pnpm run build:prod",
+    "build": "esbuild src/extension.ts src/upgrade/worker.ts --bundle --outdir=dist --outbase=src --external:vscode --format=cjs --platform=node --target=es2022 --sourcemap",
     "build:prod": "pnpm build --minify --tree-shaking=true",
+    "build:native": "node scripts/build-native.cjs",
+    "build:all": "pnpm build && pnpm build:native",
     "watch": "pnpm build --watch",
     "lint": "eslint src --ext ts",
     "test": "vitest run",
+    "test:native": "cargo test --locked --manifest-path native/harmony-core/Cargo.toml",
+    "test:native:integration": "node scripts/test-native.cjs",
+    "benchmark:analysis": "node scripts/benchmark-analysis.cjs",
+    "benchmark:project": "node scripts/benchmark-project.cjs",
+    "benchmark:search:host": "node scripts/benchmark-search-host.cjs",
+    "benchmark:index:host": "node scripts/benchmark-index-host.cjs",
+    "benchmark:upgrade": "node scripts/benchmark-upgrade.cjs",
     "test:watch": "vitest",
     "test:e2e": "tsc -p tsconfig.e2e.json && node ./dist/test/e2e/runTest.js",
     "test:e2e:host": "tsc -p tsconfig.e2e.json && node ./dist/test/e2e/runHostTest.js",
@@ -714,5 +778,8 @@
     "typescript": "^5.9.3",
     "vitest": "^4.0.18"
   },
-  "packageManager": "pnpm@10.18.0+sha512.e804f889f1cecc40d572db084eec3e4881739f8dec69c0ff10d2d1beff9a4e309383ba27b5b750059d7f4c149535b6cd0d2cb1ed3aeb739239a4284a68f40cfa"
+  "packageManager": "pnpm@10.18.0+sha512.e804f889f1cecc40d572db084eec3e4881739f8dec69c0ff10d2d1beff9a4e309383ba27b5b750059d7f4c149535b6cd0d2cb1ed3aeb739239a4284a68f40cfa",
+  "dependencies": {
+    "json5": "2.2.3"
+  }
 }

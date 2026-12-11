@@ -72,21 +72,11 @@ suite('E2E: Code Actions / Quick Fixes', () => {
     assert.ok(actions.length > 0, 'Expected ForEach → LazyForEach quick fix');
   }).timeout(15000);
 
-  test('Quick fix is offered for arkts-deprecated-router', async () => {
-    const fileUri = fixtureUri('entry/src/main/ets/pages/Index.ets');
-    const doc = await vscode.workspace.openTextDocument(fileUri);
+  test('Optional router upgrades do not introduce editing diagnostics', async () => {
+    const doc = await vscode.workspace.openTextDocument(fixtureUri('entry/src/main/ets/pages/Index.ets'));
     await vscode.window.showTextDocument(doc);
-
-    const diags = await waitForDiagnostics(doc.uri, d => d.some(x => x.code === 'arkts-deprecated-router'));
-    const routerDiag = diags.find(d => d.code === 'arkts-deprecated-router');
-    assert.ok(routerDiag, 'Expected arkts-deprecated-router diagnostic');
-
-    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-      'vscode.executeCodeActionProvider',
-      doc.uri,
-      routerDiag!.range
-    );
-
-    assert.ok(actions.length > 0, 'Expected router migration quick fix');
+    const diags = await waitForDiagnostics(doc.uri, d => d.some(x => x.code === 'arkts-no-any'));
+    assert.ok(diags.some(d => d.code === 'arkts-no-any'), 'Correctness diagnostics must remain active');
+    assert.ok(!diags.some(d => d.code === 'arkts-deprecated-router'), 'Optional upgrades belong in the manual advisor');
   }).timeout(15000);
 });

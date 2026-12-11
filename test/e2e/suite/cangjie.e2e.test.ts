@@ -1,6 +1,8 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
 import * as path from 'path';
+import { randomUUID } from 'crypto';
+import { showTestDocument } from './documentFixture';
 
 const EXTENSION_ID = 'corn12138.harmony-dev-tools';
 const FIXTURE_ROOT = path.resolve(__dirname, '../../../../test/fixtures/demo-project');
@@ -10,80 +12,71 @@ async function ensureActivated(): Promise<void> {
   if (!ext.isActive) await ext.activate();
 }
 
+async function withCangjieDocument(
+  text: string,
+  run: (document: vscode.TextDocument) => Promise<void>,
+): Promise<void> {
+  const directory = vscode.Uri.file(path.join(FIXTURE_ROOT, 'entry/src/main/cangjie', `stress-${randomUUID()}`));
+  const uri = vscode.Uri.joinPath(directory, 'Fixture.cj');
+  let document: vscode.TextDocument | undefined;
+  await vscode.workspace.fs.createDirectory(directory);
+  try {
+    await vscode.workspace.fs.writeFile(uri, Buffer.from(text));
+    document = await vscode.workspace.openTextDocument(uri);
+    document = await vscode.languages.setTextDocumentLanguage(document, 'cangjie');
+    await showTestDocument(document);
+    assert.strictEqual(document.languageId, 'cangjie');
+    await run(document);
+  } finally {
+    // Only this generated document may be saved/closed. A different editor can
+    // become active while asynchronous work finishes, including after a timeout.
+    if (document && !document.isClosed && document.isDirty) {
+      assert.ok(await document.save(), 'The temporary Cangjie document must save before cleanup');
+    }
+    const tabs = vscode.window.tabGroups.all.flatMap(group => group.tabs).filter(tab =>
+      tab.input instanceof vscode.TabInputText && tab.input.uri.toString() === uri.toString());
+    if (tabs.length) assert.ok(await vscode.window.tabGroups.close(tabs, true), 'Temporary tabs must close');
+    await vscode.workspace.fs.delete(directory, { recursive: true });
+  }
+}
+
 suite('E2E: Cangjie Extreme Stress', () => {
   setup(async () => {
     await ensureActivated();
   });
 
   test('Massive Concurrent Edits on Cangjie file do not crash extension', async () => {
-    const tmpUri = vscode.Uri.file(path.join(FIXTURE_ROOT, 'entry/src/main/cangjie/Monster.cj'));
-    
-    // Ensure directory exists by writing a small initial part
-    await vscode.workspace.fs.writeFile(tmpUri, Buffer.from('main() {\n}\n', 'utf8'));
-    
-    const doc = await vscode.workspace.openTextDocument(tmpUri);
-    await vscode.window.showTextDocument(doc);
-    
-    // Set language id precisely since .cj might just be registered in package.json
-    await vscode.languages.setTextDocumentLanguage(doc, 'cangjie');
-
-    const startMemory = process.memoryUsage().heapUsed;
-
-    // Apply 100 rapid document updates sequentially but very fast
-    for (let i = 0; i < 100; i++) {
+    await withCangjieDocument('main() {\n}\n', async doc => {
+      const initialVersion = doc.version;
+      const inserted: string[] = [];
+      for (let i = 0; i < 100; i++) {
+        const line = `  let concurrent_var_${i} = spawn { println("extreme stress ${i}") }\n`;
         const edit = new vscode.WorkspaceEdit();
-        edit.insert(doc.uri, new vscode.Position(1, 0), `  let concurrent_var_${i} = spawn { println("extreme stress ${i}") }\n`);
-        await vscode.workspace.applyEdit(edit);
-    }
-    
-    // Wait for internal providers to stabilize
-    await new Promise(r => setTimeout(r, 2000));
-    
-    const endMemory = process.memoryUsage().heapUsed;
-    const mbDiff = (endMemory - startMemory) / 1024 / 1024;
-    
-    assert.ok(true, `Survived 100 rapid edits on Cangjie file. Memory diff: ${mbDiff.toFixed(2)} MB`);
-
-    // Teardown
-    await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
-    await vscode.workspace.fs.delete(tmpUri);
+        edit.insert(doc.uri, new vscode.Position(1, 0), line);
+        assert.ok(await vscode.workspace.applyEdit(edit), `Edit ${i + 1} must be accepted`);
+        inserted.unshift(line);
+      }
+      assert.strictEqual(doc.getText(), `main() {\n${inserted.join('')}}\n`);
+      assert.strictEqual(doc.version, initialVersion + 100);
+      // A completed provider request observes responsiveness without an arbitrary
+      // stabilization delay, which does not establish any Cangjie provider state.
+      await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, new vscode.Position(0, 4));
+      assert.ok(vscode.extensions.getExtension(EXTENSION_ID)?.isActive);
+    });
   }).timeout(20000);
 
   test('Cangjie Snippet Bombardment (100 simultaneous requests)', async () => {
-    const tmpUri = vscode.Uri.file(path.join(FIXTURE_ROOT, 'entry/src/main/cangjie/Bombard.cj'));
-    await vscode.workspace.fs.writeFile(tmpUri, Buffer.from('\n', 'utf8'));
-    
-    const doc = await vscode.workspace.openTextDocument(tmpUri);
-    await vscode.window.showTextDocument(doc);
-    await vscode.languages.setTextDocumentLanguage(doc, 'cangjie');
-    
-    const promises: Promise<any>[] = [];
-    
-    for (let i = 0; i < 100; i++) {
-      promises.push(
-        Promise.resolve(vscode.commands.executeCommand(
+    await withCangjieDocument('mai', async doc => {
+      const promises = Array.from({ length: 100 }, () => Promise.resolve(
+        vscode.commands.executeCommand<vscode.CompletionList>(
           'vscode.executeCompletionItemProvider',
           doc.uri,
-          new vscode.Position(0, 0)
-        ))
-      );
-    }
-
-    const results = await Promise.allSettled(promises);
-    const failures = results.filter(r => r.status === 'rejected');
-    
-    assert.strictEqual(failures.length, 0, `Bombardment produced ${failures.length} failures`);
-    
-    // Check if snippets are actually returned
-    const successfulCompletions = results.find(r => r.status === 'fulfilled' && r.value && r.value.items && r.value.items.length > 0);
-    if (successfulCompletions && successfulCompletions.status === 'fulfilled') {
-      const items = successfulCompletions.value.items;
-      const snippetItems = items.filter((i: any) => i.kind === vscode.CompletionItemKind.Snippet);
-      assert.ok(snippetItems.length > 0, 'Should find Cangjie snippets in completions');
-    }
-    
-    // Cleanup
-    await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
-    await vscode.workspace.fs.delete(tmpUri);
+          new vscode.Position(0, 3),
+        )));
+      const results = await Promise.all(promises);
+      assert.strictEqual(results.length, 100);
+      assert.ok(results.every(result => result?.items.some(item => item.kind === vscode.CompletionItemKind.Snippet)),
+        'Every Cangjie completion request must return snippets');
+    });
   }).timeout(30000);
 });

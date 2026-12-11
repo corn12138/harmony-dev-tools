@@ -6,11 +6,14 @@ node_modules/**
 .claude/**
 docs/**
 scripts/**
+native/**
 *.ts
-!dist/**
+dist/test/**
 tsconfig.json
 vitest.config.ts
 .eslintrc.*
 ARCHITECTURE.md
 .gitignore
 pnpm-lock.yaml
+dist/**/*.map
+tsconfig.e2e.json

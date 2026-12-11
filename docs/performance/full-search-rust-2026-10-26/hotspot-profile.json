@@ -1,0 +1,347 @@
+{
+  "scope": "Production pure functions with pre-read actual .ets files. Metadata loaded once. 3 warmups and12whole-project samples. Individual rules reuse pre-split lines/build blocks. Not whole extension latency.",
+  "results": [
+    {
+      "project": "/Users/huangyuming/Desktop/鸿蒙激励项目/StarMotionIsland",
+      "files": 163,
+      "bytes": 439574,
+      "timings": {
+        "analyzeText": {
+          "p50Ms": 169.084,
+          "p95Ms": 270.937,
+          "results": 29
+        },
+        "analyzeRouterImports": {
+          "p50Ms": 103.405,
+          "p95Ms": 239.872,
+          "results": 0
+        },
+        "extractBuildBlocks": {
+          "p50Ms": 4.267,
+          "p95Ms": 4.901,
+          "results": 95
+        },
+        "strictTypes": {
+          "p50Ms": 65.176,
+          "p95Ms": 83.195,
+          "results": 19
+        },
+        "stateManagement": {
+          "p50Ms": 16.206,
+          "p95Ms": 22.608,
+          "results": 5
+        },
+        "reusable": {
+          "p50Ms": 2.485,
+          "p95Ms": 4.052,
+          "results": 0
+        },
+        "themePlacement": {
+          "p50Ms": 0.849,
+          "p95Ms": 1.232,
+          "results": 0
+        },
+        "customTheme": {
+          "p50Ms": 0.403,
+          "p95Ms": 0.705,
+          "results": 0
+        },
+        "darkResources": {
+          "p50Ms": 0.036,
+          "p95Ms": 0.053,
+          "results": 0
+        },
+        "performance": {
+          "p50Ms": 4.175,
+          "p95Ms": 4.886,
+          "results": 5
+        },
+        "sandbox": {
+          "p50Ms": 3.931,
+          "p95Ms": 26.114,
+          "results": 0
+        },
+        "apiLevel": {
+          "p50Ms": 0.064,
+          "p95Ms": 0.627,
+          "results": 0
+        },
+        "web": {
+          "p50Ms": 2.103,
+          "p95Ms": 3.137,
+          "results": 489
+        }
+      },
+      "topDiagnostics": [
+        {
+          "file": "entry/src/main/ets/hybrid/HybridBridge.ets",
+          "bytes": 7289,
+          "p50Ms": 5.493
+        },
+        {
+          "file": "entry/src/main/ets/pages/AppRuntimeNavigationPage.ets",
+          "bytes": 4578,
+          "p50Ms": 4.1
+        },
+        {
+          "file": "entry/src/main/ets/services/TrainingSessionService.ets",
+          "bytes": 10485,
+          "p50Ms": 4.066
+        },
+        {
+          "file": "entry/src/main/ets/pages/HomePage.ets",
+          "bytes": 9995,
+          "p50Ms": 2.683
+        },
+        {
+          "file": "entry/src/main/ets/pages/IslandHomePage.ets",
+          "bytes": 9885,
+          "p50Ms": 2.604
+        },
+        {
+          "file": "entry/src/main/ets/components/profile/ReminderSettingPanel.ets",
+          "bytes": 5878,
+          "p50Ms": 2.287
+        },
+        {
+          "file": "entry/src/main/ets/services/CardSummaryService.ets",
+          "bytes": 7865,
+          "p50Ms": 2.132
+        },
+        {
+          "file": "entry/src/main/ets/configs/trainingConfig.ets",
+          "bytes": 5606,
+          "p50Ms": 2.116
+        }
+      ]
+    },
+    {
+      "project": "/Users/huangyuming/Desktop/createProjects/HarmonyOS/vpn_demo/client",
+      "files": 22,
+      "bytes": 70416,
+      "timings": {
+        "analyzeText": {
+          "p50Ms": 15.416,
+          "p95Ms": 31.591,
+          "results": 25
+        },
+        "analyzeRouterImports": {
+          "p50Ms": 15.803,
+          "p95Ms": 34.017,
+          "results": 1
+        },
+        "extractBuildBlocks": {
+          "p50Ms": 0.647,
+          "p95Ms": 1.686,
+          "results": 4
+        },
+        "strictTypes": {
+          "p50Ms": 8.808,
+          "p95Ms": 29.31,
+          "results": 22
+        },
+        "stateManagement": {
+          "p50Ms": 2.498,
+          "p95Ms": 6.083,
+          "results": 0
+        },
+        "reusable": {
+          "p50Ms": 0.377,
+          "p95Ms": 0.456,
+          "results": 0
+        },
+        "themePlacement": {
+          "p50Ms": 0.054,
+          "p95Ms": 0.217,
+          "results": 0
+        },
+        "customTheme": {
+          "p50Ms": 0.024,
+          "p95Ms": 0.048,
+          "results": 0
+        },
+        "darkResources": {
+          "p50Ms": 0.002,
+          "p95Ms": 0.002,
+          "results": 0
+        },
+        "performance": {
+          "p50Ms": 0.511,
+          "p95Ms": 0.724,
+          "results": 3
+        },
+        "sandbox": {
+          "p50Ms": 0.379,
+          "p95Ms": 0.844,
+          "results": 0
+        },
+        "apiLevel": {
+          "p50Ms": 0.011,
+          "p95Ms": 0.052,
+          "results": 0
+        },
+        "web": {
+          "p50Ms": 0.173,
+          "p95Ms": 0.384,
+          "results": 66
+        }
+      },
+      "topDiagnostics": [
+        {
+          "file": "entry/src/main/ets/pages/StartVpn.ets",
+          "bytes": 16212,
+          "p50Ms": 3.512
+        },
+        {
+          "file": "entry/src/ohosTest/ets/test/Ability.test.ets",
+          "bytes": 8027,
+          "p50Ms": 1.257
+        },
+        {
+          "file": "entry/src/main/ets/pages/StopVpn.ets",
+          "bytes": 5474,
+          "p50Ms": 1.173
+        },
+        {
+          "file": "entry/src/main/ets/notification/NotificationOperations.ets",
+          "bytes": 2819,
+          "p50Ms": 0.719
+        },
+        {
+          "file": "entry/src/main/ets/notification/NotificationManagementUtil.ets",
+          "bytes": 3239,
+          "p50Ms": 0.546
+        },
+        {
+          "file": "entry/src/main/ets/pages/Index.ets",
+          "bytes": 3509,
+          "p50Ms": 0.422
+        },
+        {
+          "file": "vpncore/src/main/ets/VpnController.ets",
+          "bytes": 3736,
+          "p50Ms": 0.422
+        },
+        {
+          "file": "entry/src/main/ets/notification/NotificationUtil.ets",
+          "bytes": 2869,
+          "p50Ms": 0.395
+        }
+      ]
+    },
+    {
+      "project": "/Users/huangyuming/Desktop/xingqu--/vpn_demo/client",
+      "files": 49,
+      "bytes": 165057,
+      "timings": {
+        "analyzeText": {
+          "p50Ms": 26.204,
+          "p95Ms": 31.29,
+          "results": 14
+        },
+        "analyzeRouterImports": {
+          "p50Ms": 29.947,
+          "p95Ms": 56.842,
+          "results": 1
+        },
+        "extractBuildBlocks": {
+          "p50Ms": 1.019,
+          "p95Ms": 1.22,
+          "results": 7
+        },
+        "strictTypes": {
+          "p50Ms": 36.585,
+          "p95Ms": 72.362,
+          "results": 5
+        },
+        "stateManagement": {
+          "p50Ms": 7.507,
+          "p95Ms": 12.615,
+          "results": 3
+        },
+        "reusable": {
+          "p50Ms": 0.937,
+          "p95Ms": 1.476,
+          "results": 0
+        },
+        "themePlacement": {
+          "p50Ms": 0.061,
+          "p95Ms": 0.083,
+          "results": 0
+        },
+        "customTheme": {
+          "p50Ms": 0.089,
+          "p95Ms": 0.247,
+          "results": 0
+        },
+        "darkResources": {
+          "p50Ms": 0.005,
+          "p95Ms": 0.006,
+          "results": 0
+        },
+        "performance": {
+          "p50Ms": 1.237,
+          "p95Ms": 1.98,
+          "results": 3
+        },
+        "sandbox": {
+          "p50Ms": 0.969,
+          "p95Ms": 2.946,
+          "results": 3
+        },
+        "apiLevel": {
+          "p50Ms": 0.024,
+          "p95Ms": 0.137,
+          "results": 0
+        },
+        "web": {
+          "p50Ms": 1.041,
+          "p95Ms": 7.203,
+          "results": 147
+        }
+      },
+      "topDiagnostics": [
+        {
+          "file": "vpncore/src/main/ets/ProxySubscriptionService.ets",
+          "bytes": 26897,
+          "p50Ms": 10.963
+        },
+        {
+          "file": "entry/src/main/ets/pages/StartVpn.ets",
+          "bytes": 11469,
+          "p50Ms": 8.727
+        },
+        {
+          "file": "vpncore/src/main/ets/service/VpnService.ets",
+          "bytes": 9265,
+          "p50Ms": 6.696
+        },
+        {
+          "file": "entry/src/ohosTest/ets/test/Ability.test.ets",
+          "bytes": 7795,
+          "p50Ms": 6.05
+        },
+        {
+          "file": "entry/src/main/ets/viewmodel/SubscriptionViewModel.ets",
+          "bytes": 7378,
+          "p50Ms": 4.562
+        },
+        {
+          "file": "vpncore/src/main/ets/VpnController.ets",
+          "bytes": 1975,
+          "p50Ms": 2.603
+        },
+        {
+          "file": "vpncore/src/main/ets/config/SingBoxConfigService.ets",
+          "bytes": 8624,
+          "p50Ms": 1.504
+        },
+        {
+          "file": "entry/src/main/ets/serviceextability/MyVpnExtAbility.ets",
+          "bytes": 6893,
+          "p50Ms": 1.369
+        }
+      ]
+    }
+  ]
+}

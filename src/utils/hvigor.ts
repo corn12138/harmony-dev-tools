@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { getSdkPath, resolveHvigorPath } from './config';
+import { isSafeHvigorIdentifier } from './security';
 import { quoteShellArg } from './shell';
 import { deriveDevEcoSdkHome } from './toolPaths';
 
@@ -49,6 +50,7 @@ export function buildHvigorCommandWithExecutable(
   options: HvigorCommandOptions,
   behavior: { bootstrapProjectScript?: boolean; powershellCall?: boolean } = {},
 ): string {
+  validateHvigorOptions(options);
   const platform = options.platform ?? process.platform;
   const modulePart = options.module ? `:${options.module}:` : '';
   const normalizedExecutable = executable === getHvigorExecutable(platform)
@@ -68,6 +70,16 @@ export function buildHvigorCommandWithExecutable(
   }
 
   return command;
+}
+
+function validateHvigorOptions(options: HvigorCommandOptions): void {
+  if (!isSafeHvigorIdentifier(options.task)) {
+    throw new Error(`Unsafe hvigor task name: ${options.task}`);
+  }
+
+  if (options.module && !isSafeHvigorIdentifier(options.module)) {
+    throw new Error(`Unsafe hvigor module name: ${options.module}`);
+  }
 }
 
 export function detectHvigorRuntimeReferences(scriptContent: string): string[] {

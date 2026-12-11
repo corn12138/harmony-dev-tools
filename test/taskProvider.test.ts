@@ -111,4 +111,23 @@ describe('hvigor task provider', () => {
 
     expect(tasks).toHaveLength(0);
   });
+
+  it('does not expose hvigor tasks in restricted mode', async () => {
+    const vscode = await import('vscode');
+    (vscode as any).__setWorkspaceTrusted(false);
+
+    const { HvigorTaskProvider } = await import('../src/build/taskProvider');
+    const provider = new HvigorTaskProvider();
+
+    await expect(provider.provideTasks()).resolves.toEqual([]);
+    await expect(
+      provider.resolveTask(new vscode.Task(
+        { type: 'hvigor', task: 'assembleHap' },
+        vscode.TaskScope.Workspace,
+        'assembleHap',
+        'hvigor',
+        new vscode.ShellExecution('hvigorw assembleHap --no-daemon'),
+      )),
+    ).resolves.toBeUndefined();
+  });
 });

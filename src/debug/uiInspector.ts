@@ -1,4 +1,7 @@
 import { buildHdcTargetArgs, execHdc } from '../utils/hdc';
+import { toSafeInteger } from '../utils/security';
+
+const UI_INPUT_KEY_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 /** A node in the UI component tree */
 export interface UINode {
@@ -64,18 +67,39 @@ export async function captureScreenshot(deviceId?: string, format: 'png' | 'jpeg
 
 /** Send a touch/click event to the device */
 export async function sendTouchInput(x: number, y: number, deviceId?: string): Promise<void> {
+  const safeX = toSafeInteger(Math.round(x), { min: 0, max: 100_000 });
+  const safeY = toSafeInteger(Math.round(y), { min: 0, max: 100_000 });
+  if (safeX === undefined || safeY === undefined) {
+    return;
+  }
+
   const targetArgs = buildHdcTargetArgs(deviceId);
   try {
-    await execHdc([...targetArgs, 'shell', `uitest uiInput click ${Math.round(x)} ${Math.round(y)}`], { timeout: 3000 });
+    await execHdc([...targetArgs, 'shell', `uitest uiInput click ${safeX} ${safeY}`], { timeout: 3000 });
   } catch { /* best effort */ }
 }
 
 /** Send a swipe gesture to the device */
 export async function sendSwipeInput(x1: number, y1: number, x2: number, y2: number, durationMs: number = 500, deviceId?: string): Promise<void> {
+  const safeX1 = toSafeInteger(Math.round(x1), { min: 0, max: 100_000 });
+  const safeY1 = toSafeInteger(Math.round(y1), { min: 0, max: 100_000 });
+  const safeX2 = toSafeInteger(Math.round(x2), { min: 0, max: 100_000 });
+  const safeY2 = toSafeInteger(Math.round(y2), { min: 0, max: 100_000 });
+  const safeDuration = toSafeInteger(Math.round(durationMs), { min: 1, max: 5_000 });
+  if (
+    safeX1 === undefined
+    || safeY1 === undefined
+    || safeX2 === undefined
+    || safeY2 === undefined
+    || safeDuration === undefined
+  ) {
+    return;
+  }
+
   const targetArgs = buildHdcTargetArgs(deviceId);
   try {
     await execHdc(
-      [...targetArgs, 'shell', `uitest uiInput swipe ${Math.round(x1)} ${Math.round(y1)} ${Math.round(x2)} ${Math.round(y2)} ${durationMs}`],
+      [...targetArgs, 'shell', `uitest uiInput swipe ${safeX1} ${safeY1} ${safeX2} ${safeY2} ${safeDuration}`],
       { timeout: 5000 }
     );
   } catch { /* best effort */ }
@@ -83,6 +107,10 @@ export async function sendSwipeInput(x1: number, y1: number, x2: number, y2: num
 
 /** Send a key event to the device */
 export async function sendKeyEvent(key: string, deviceId?: string): Promise<void> {
+  if (!UI_INPUT_KEY_PATTERN.test(key)) {
+    return;
+  }
+
   const targetArgs = buildHdcTargetArgs(deviceId);
   try {
     await execHdc([...targetArgs, 'shell', `uitest uiInput keyEvent ${key}`], { timeout: 3000 });
@@ -91,11 +119,18 @@ export async function sendKeyEvent(key: string, deviceId?: string): Promise<void
 
 /** Send a long-press event to the device */
 export async function sendLongPress(x: number, y: number, durationMs: number = 1000, deviceId?: string): Promise<void> {
+  const safeX = toSafeInteger(Math.round(x), { min: 0, max: 100_000 });
+  const safeY = toSafeInteger(Math.round(y), { min: 0, max: 100_000 });
+  const safeDuration = toSafeInteger(Math.round(durationMs), { min: 1, max: 5_000 });
+  if (safeX === undefined || safeY === undefined || safeDuration === undefined) {
+    return;
+  }
+
   const targetArgs = buildHdcTargetArgs(deviceId);
   try {
     await execHdc(
-      [...targetArgs, 'shell', `uitest uiInput longClick ${Math.round(x)} ${Math.round(y)} ${durationMs}`],
-      { timeout: durationMs + 3000 }
+      [...targetArgs, 'shell', `uitest uiInput longClick ${safeX} ${safeY} ${safeDuration}`],
+      { timeout: safeDuration + 3000 }
     );
   } catch { /* best effort */ }
 }

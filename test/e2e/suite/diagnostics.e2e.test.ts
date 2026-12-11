@@ -45,9 +45,9 @@ suite('E2E: Diagnostics Stress', () => {
     assert.ok(diags.some(d => d.code === 'arkts-no-any'), 'Missing arkts-no-any');
   }).timeout(10000);
 
-  test('Detects arkts-deprecated-router for @ohos.router import', async () => {
-    const diags = await waitForDiagnostics(doc.uri, d => d.some(x => x.code === 'arkts-deprecated-router'));
-    assert.ok(diags.some(d => d.code === 'arkts-deprecated-router'), 'Missing arkts-deprecated-router');
+  test('Keeps optional upgrade diagnostics quiet for @ohos.router import', async () => {
+    const diags = await waitForDiagnostics(doc.uri, d => d.some(x => x.code === 'arkts-no-any'));
+    assert.ok(!diags.some(d => d.code === 'arkts-deprecated-router'), 'Optional upgrades must not appear while editing');
   }).timeout(10000);
 
   test('Detects arkts-state-shallow for @State with array type', async () => {

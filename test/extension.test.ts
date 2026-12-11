@@ -467,4 +467,22 @@ describe('extension smoke', () => {
     expect(detectorActivate).toHaveBeenCalledTimes(20);
     expect(detectorDeactivate).toHaveBeenCalledTimes(20);
   });
+
+  it('blocks risky commands and auto-registration in restricted mode', async () => {
+    const vscode = await import('vscode');
+    (vscode as any).__setWorkspaceTrusted(false);
+
+    const { activate } = await import('../src/extension');
+    const context = createExtensionContext();
+    context.extensionUri = vscode.Uri.file('/extension');
+    context.globalStorageUri = vscode.Uri.file('/extension/storage');
+    context.logUri = vscode.Uri.file('/extension/log');
+    activate(context);
+    await flushImports();
+
+    await vscode.commands.executeCommand(COMMANDS.BUILD_HAP);
+
+    expect(createDeviceStatusBar).not.toHaveBeenCalled();
+    expect(buildHap).not.toHaveBeenCalled();
+  });
 });

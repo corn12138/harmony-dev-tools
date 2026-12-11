@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { UINode, dumpUITree, captureScreenshot, findSourceLocation } from './uiInspector';
 import { ensureConnectedDevice, getActiveDeviceId, setActiveDeviceId } from '../device/devices';
+import { buildWebviewContentSecurityPolicy, createNonce, escapeHtml } from '../utils/security';
 
 let panel: vscode.WebviewPanel | undefined;
 let liveRefreshTimer: ReturnType<typeof setInterval> | undefined;
@@ -34,7 +35,7 @@ export async function openUIInspector(deviceId?: string): Promise<void> {
     'harmonyUIInspector',
     `UI Inspector: ${currentDeviceId}`,
     vscode.ViewColumn.Beside,
-    { enableScripts: true, retainContextWhenHidden: true }
+    { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] },
   );
 
   panel.onDidDispose(() => {
@@ -43,8 +44,11 @@ export async function openUIInspector(deviceId?: string): Promise<void> {
     currentDeviceId = undefined;
   });
 
-  // Handle messages from WebView
   panel.webview.onDidReceiveMessage(async (msg) => {
+    if (!isInspectorMessage(msg)) {
+      return;
+    }
+
     switch (msg.command) {
       case 'refresh':
         await refreshInspector();
@@ -75,8 +79,11 @@ function toggleLiveRefresh(): void {
 function startLiveRefresh(): void {
   isLiveMode = true;
   liveRefreshTimer = setInterval(async () => {
-    if (!panel) { stopLiveRefresh(); return; }
-    // Only refresh screenshot + tree data, post message to update without full HTML rebuild
+    if (!panel) {
+      stopLiveRefresh();
+      return;
+    }
+
     const [tree, screenshot] = await Promise.all([
       dumpUITree(currentDeviceId),
       captureScreenshot(currentDeviceId),
@@ -100,30 +107,33 @@ function stopLiveRefresh(): void {
 async function refreshInspector(): Promise<void> {
   if (!panel) return;
 
-  panel.webview.html = getLoadingHtml();
+  panel.webview.html = getLoadingHtml(panel.webview);
 
   const [tree, screenshot] = await Promise.all([
     dumpUITree(currentDeviceId),
     captureScreenshot(currentDeviceId),
   ]);
 
-  panel.webview.html = getInspectorHtml(tree, screenshot);
+  panel.webview.html = getInspectorHtml(panel.webview, tree, screenshot);
 }
 
-async function handleNodeSelect(nodeId: string, nodeType: string, attrs: Record<string, string>): Promise<void> {
-  // Show node properties in a quick info panel
+async function handleNodeSelect(
+  _nodeId: string,
+  nodeType: string,
+  attrs: Record<string, string>,
+): Promise<void> {
   const props = Object.entries(attrs)
-    .map(([k, v]) => `${k}: ${v}`)
+    .map(([key, value]) => `${key}: ${value}`)
     .join('\n');
 
   const action = await vscode.window.showInformationMessage(
     `${nodeType} — ${Object.keys(attrs).length} properties`,
     'Go to Source',
-    'Copy Properties'
+    'Copy Properties',
   );
 
   if (action === 'Copy Properties') {
-    vscode.env.clipboard.writeText(props);
+    await vscode.env.clipboard.writeText(props);
     vscode.window.showInformationMessage('Properties copied');
   } else if (action === 'Go to Source') {
     await handleLocateSource({ type: nodeType, attributes: attrs } as UINode);
@@ -146,29 +156,44 @@ async function handleLocateSource(node: Partial<UINode>): Promise<void> {
   }
 }
 
-function getLoadingHtml(): string {
+function getLoadingHtml(webview: vscode.Webview): string {
+  const nonce = createNonce();
+  const csp = buildWebviewContentSecurityPolicy(webview.cspSource, nonce);
   return `<!DOCTYPE html>
-<html><body style="background:#1e1e1e;color:#ccc;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;">
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="${csp}">
+</head>
+<body style="background:#1e1e1e;color:#ccc;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;">
   <div style="text-align:center">
     <div style="font-size:24px;margin-bottom:12px;">Connecting to device...</div>
     <div style="font-size:14px;color:#888;">Dumping UI hierarchy via HDC</div>
   </div>
-</body></html>`;
+</body>
+</html>`;
 }
 
-function getInspectorHtml(tree: UINode | null, screenshot: string | null): string {
-  const treeHtml = tree ? renderTreeHtml(tree) : '<div class="empty">No UI data — is a HarmonyOS app running on the device?</div>';
+function getInspectorHtml(
+  webview: vscode.Webview,
+  tree: UINode | null,
+  screenshot: string | null,
+): string {
+  const treeHtml = tree
+    ? renderTreeHtml(tree)
+    : '<div class="empty">No UI data — is a HarmonyOS app running on the device?</div>';
   const screenshotSrc = screenshot ? `data:image/png;base64,${screenshot}` : '';
+  const nonce = createNonce();
+  const csp = buildWebviewContentSecurityPolicy(webview.cspSource, nonce);
 
   return `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, monospace; background: #1e1e1e; color: #d4d4d4; display: flex; height: 100vh; overflow: hidden; }
-
-  /* Toolbar */
   .toolbar {
     position: fixed; top: 0; left: 0; right: 0; height: 36px; z-index: 10;
     background: #2d2d2d; border-bottom: 1px solid #444;
@@ -180,11 +205,7 @@ function getInspectorHtml(tree: UINode | null, screenshot: string | null): strin
   }
   .toolbar button:hover { background: #0847d4; }
   .toolbar .title { font-size: 13px; font-weight: bold; color: #ccc; }
-
-  /* Layout */
   .main { display: flex; margin-top: 36px; height: calc(100vh - 36px); width: 100%; }
-
-  /* Screenshot panel */
   .screenshot-panel {
     width: 280px; min-width: 200px; border-right: 1px solid #333;
     display: flex; flex-direction: column; align-items: center;
@@ -192,11 +213,7 @@ function getInspectorHtml(tree: UINode | null, screenshot: string | null): strin
   }
   .screenshot-panel img { max-width: 100%; border: 1px solid #444; border-radius: 8px; }
   .no-screenshot { color: #666; font-size: 12px; padding: 40px 0; text-align: center; }
-
-  /* Tree panel */
   .tree-panel { flex: 1; overflow: auto; padding: 8px; }
-
-  /* Tree nodes */
   .tree-node { cursor: pointer; user-select: none; }
   .tree-row {
     display: flex; align-items: center; padding: 3px 4px; border-radius: 3px;
@@ -211,8 +228,6 @@ function getInspectorHtml(tree: UINode | null, screenshot: string | null): strin
   .tree-attr-val { color: #ce9178; }
   .tree-children { margin-left: 16px; }
   .tree-children.collapsed { display: none; }
-
-  /* Properties panel */
   .props-panel {
     width: 280px; min-width: 200px; border-left: 1px solid #333;
     overflow: auto; background: #252525;
@@ -236,19 +251,21 @@ function getInspectorHtml(tree: UINode | null, screenshot: string | null): strin
     display: flex; align-items: center; justify-content: center;
     font-size: 10px; color: #0A59F7;
   }
-  .source-link { color: #0A59F7; cursor: pointer; font-size: 12px; margin-top: 8px; }
+  .source-link {
+    color: #0A59F7; cursor: pointer; font-size: 12px; margin-top: 8px;
+    background: transparent; border: none; padding: 0;
+  }
   .source-link:hover { text-decoration: underline; }
-
   .empty { padding: 40px; text-align: center; color: #666; }
 </style>
 </head>
 <body>
   <div class="toolbar">
     <span class="title">UI Inspector</span>
-    <button onclick="refresh()">Refresh</button>
-    <button onclick="expandAll()">Expand All</button>
-    <button onclick="collapseAll()">Collapse All</button>
-    <button id="liveBtn" onclick="toggleLive()" style="background:#444;">Live</button>
+    <button type="button" id="refreshBtn">Refresh</button>
+    <button type="button" id="expandBtn">Expand All</button>
+    <button type="button" id="collapseBtn">Collapse All</button>
+    <button type="button" id="liveBtn" style="background:#444;">Live</button>
   </div>
 
   <div class="main">
@@ -268,170 +285,273 @@ function getInspectorHtml(tree: UINode | null, screenshot: string | null): strin
     </div>
   </div>
 
-  <script>
+  <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
     let selectedRow = null;
 
-    function refresh() {
+    const treeEl = document.getElementById('tree');
+    const propsEl = document.getElementById('props');
+    const liveBtn = document.getElementById('liveBtn');
+
+    document.getElementById('refreshBtn')?.addEventListener('click', () => {
       vscode.postMessage({ command: 'refresh' });
-    }
+    });
 
-    function toggleNode(el) {
-      const children = el.parentElement.querySelector('.tree-children');
-      const toggle = el.querySelector('.tree-toggle');
-      if (children) {
-        children.classList.toggle('collapsed');
-        toggle.textContent = children.classList.contains('collapsed') ? '▶' : '▼';
+    document.getElementById('expandBtn')?.addEventListener('click', () => {
+      document.querySelectorAll('.tree-children').forEach((el) => el.classList.remove('collapsed'));
+      document.querySelectorAll('.tree-toggle').forEach((el) => {
+        if (el.textContent === '▶') {
+          el.textContent = '▼';
+        }
+      });
+    });
+
+    document.getElementById('collapseBtn')?.addEventListener('click', () => {
+      document.querySelectorAll('.tree-children').forEach((el) => el.classList.add('collapsed'));
+      document.querySelectorAll('.tree-toggle').forEach((el) => {
+        if (el.textContent === '▼') {
+          el.textContent = '▶';
+        }
+      });
+    });
+
+    liveBtn?.addEventListener('click', () => {
+      vscode.postMessage({ command: 'toggleLive' });
+    });
+
+    treeEl?.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
       }
-    }
 
-    function selectNode(el, nodeData) {
-      if (selectedRow) selectedRow.classList.remove('selected');
-      el.classList.add('selected');
-      selectedRow = el;
+      if (target.classList.contains('tree-toggle')) {
+        event.stopPropagation();
+        const row = target.closest('.tree-row');
+        if (!row) {
+          return;
+        }
+        const node = row.parentElement?.querySelector(':scope > .tree-children');
+        if (node instanceof HTMLElement) {
+          node.classList.toggle('collapsed');
+          target.textContent = node.classList.contains('collapsed') ? '▶' : '▼';
+        }
+        return;
+      }
+
+      const row = target.closest('.tree-row');
+      if (!(row instanceof HTMLElement)) {
+        return;
+      }
+
+      if (selectedRow) {
+        selectedRow.classList.remove('selected');
+      }
+      row.classList.add('selected');
+      selectedRow = row;
+
+      const nodeData = row.dataset.node;
+      if (!nodeData) {
+        return;
+      }
 
       const data = JSON.parse(decodeURIComponent(nodeData));
       showProperties(data);
       vscode.postMessage({ command: 'selectNode', nodeId: data.id, nodeType: data.type, nodeAttrs: data.attributes });
-    }
+    });
+
+    propsEl?.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+
+      const button = target.closest('[data-source-node]');
+      if (!(button instanceof HTMLElement)) {
+        return;
+      }
+
+      const nodeData = button.dataset.sourceNode;
+      if (!nodeData) {
+        return;
+      }
+
+      const node = JSON.parse(decodeURIComponent(nodeData));
+      vscode.postMessage({ command: 'locateSource', node });
+    });
 
     function showProperties(node) {
-      const propsEl = document.getElementById('props');
       const attrs = node.attributes || {};
       const bounds = node.bounds || {};
 
-      let html = '<div class="props-header">' + node.type + '</div>';
-
-      // Bounds section
+      let html = '<div class="props-header">' + escHtml(String(node.type || 'Unknown')) + '</div>';
       html += '<div class="props-section"><h4>Layout</h4>';
-      html += '<div class="prop-row"><span class="prop-key">x</span><span class="prop-val">' + (bounds.x ?? '—') + '</span></div>';
-      html += '<div class="prop-row"><span class="prop-key">y</span><span class="prop-val">' + (bounds.y ?? '—') + '</span></div>';
-      html += '<div class="prop-row"><span class="prop-key">width</span><span class="prop-val">' + (bounds.width ?? '—') + '</span></div>';
-      html += '<div class="prop-row"><span class="prop-key">height</span><span class="prop-val">' + (bounds.height ?? '—') + '</span></div>';
+      html += '<div class="prop-row"><span class="prop-key">x</span><span class="prop-val">' + escHtml(String(bounds.x ?? '—')) + '</span></div>';
+      html += '<div class="prop-row"><span class="prop-key">y</span><span class="prop-val">' + escHtml(String(bounds.y ?? '—')) + '</span></div>';
+      html += '<div class="prop-row"><span class="prop-key">width</span><span class="prop-val">' + escHtml(String(bounds.width ?? '—')) + '</span></div>';
+      html += '<div class="prop-row"><span class="prop-key">height</span><span class="prop-val">' + escHtml(String(bounds.height ?? '—')) + '</span></div>';
 
-      // Bounds visualization
-      if (bounds.width && bounds.height) {
+      if (typeof bounds.width === 'number' && typeof bounds.height === 'number') {
         const scale = Math.min(240 / 1080, 70 / 2340);
         const bw = Math.max(bounds.width * scale, 4);
         const bh = Math.max(bounds.height * scale, 4);
-        const bx = bounds.x * scale;
-        const by = bounds.y * scale;
-        html += '<div class="bounds-visual"><div class="bounds-box" style="left:' + bx + 'px;top:' + by + 'px;width:' + bw + 'px;height:' + bh + 'px;">' + bounds.width + 'x' + bounds.height + '</div></div>';
+        const bx = (typeof bounds.x === 'number' ? bounds.x : 0) * scale;
+        const by = (typeof bounds.y === 'number' ? bounds.y : 0) * scale;
+        html += '<div class="bounds-visual"><div class="bounds-box" style="left:' + bx + 'px;top:' + by + 'px;width:' + bw + 'px;height:' + bh + 'px;">' + escHtml(String(bounds.width)) + 'x' + escHtml(String(bounds.height)) + '</div></div>';
       }
       html += '</div>';
 
-      // Attributes section
       const keys = Object.keys(attrs);
       if (keys.length > 0) {
         html += '<div class="props-section"><h4>Attributes (' + keys.length + ')</h4>';
-        for (const k of keys) {
-          html += '<div class="prop-row"><span class="prop-key">' + k + '</span><span class="prop-val">' + escHtml(attrs[k]) + '</span></div>';
+        for (const key of keys) {
+          html += '<div class="prop-row"><span class="prop-key">' + escHtml(key) + '</span><span class="prop-val">' + escHtml(String(attrs[key])) + '</span></div>';
         }
         html += '</div>';
       }
 
-      // Source link
       html += '<div class="props-section">';
-      html += '<div class="source-link" onclick="locateSource(\\'' + encodeURIComponent(JSON.stringify(node)) + '\\')">Go to Source Code →</div>';
+      html += '<button type="button" class="source-link" data-source-node="' + escHtml(encodeURIComponent(JSON.stringify(node))) + '">Go to Source Code →</button>';
       html += '</div>';
-
       propsEl.innerHTML = html;
     }
 
-    function locateSource(nodeData) {
-      const node = JSON.parse(decodeURIComponent(nodeData));
-      vscode.postMessage({ command: 'locateSource', node });
-    }
-
-    function expandAll() {
-      document.querySelectorAll('.tree-children').forEach(el => el.classList.remove('collapsed'));
-      document.querySelectorAll('.tree-toggle').forEach(el => { if(el.textContent === '▶') el.textContent = '▼'; });
-    }
-
-    function collapseAll() {
-      document.querySelectorAll('.tree-children').forEach(el => el.classList.add('collapsed'));
-      document.querySelectorAll('.tree-toggle').forEach(el => { if(el.textContent === '▼') el.textContent = '▶'; });
-    }
-
-    function toggleLive() {
-      vscode.postMessage({ command: 'toggleLive' });
-    }
-
-    // Handle messages from extension
     window.addEventListener('message', (event) => {
       const msg = event.data;
-      if (msg.command === 'liveStatus') {
-        const btn = document.getElementById('liveBtn');
-        if (btn) {
-          btn.style.background = msg.active ? '#e74c3c' : '#444';
-          btn.textContent = msg.active ? 'Live (ON)' : 'Live';
-        }
+      if (!msg || typeof msg !== 'object') {
+        return;
       }
-      if (msg.command === 'liveUpdate' && msg.screenshot) {
+
+      if (msg.command === 'liveStatus' && liveBtn) {
+        liveBtn.style.background = msg.active ? '#e74c3c' : '#444';
+        liveBtn.textContent = msg.active ? 'Live (ON)' : 'Live';
+      }
+
+      if (msg.command === 'liveUpdate' && typeof msg.screenshot === 'string') {
         const img = document.querySelector('.screenshot-panel img');
-        if (img) {
+        if (img instanceof HTMLImageElement) {
           img.src = 'data:image/png;base64,' + msg.screenshot;
         }
       }
     });
 
-    function escHtml(s) {
-      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    function escHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
   </script>
 </body>
 </html>`;
 }
 
-function renderTreeHtml(node: UINode, depth: number = 0): string {
+function renderTreeHtml(node: UINode): string {
   const hasChildren = node.children.length > 0;
   const toggle = hasChildren ? '▼' : '';
   const icon = getNodeIcon(node.type);
-  const nodeData = encodeURIComponent(JSON.stringify({
+  const nodeData = escapeHtml(encodeURIComponent(JSON.stringify({
     id: node.id,
     type: node.type,
     bounds: node.bounds,
     attributes: node.attributes,
-  }));
+  })));
 
-  // Show first meaningful attribute inline
-  const inlineAttr = node.attributes['content']
-    ? ` <span class="tree-attr">=<span class="tree-attr-val">"${escapeHtml(node.attributes['content'])}"</span></span>`
+  const inlineAttr = node.attributes.content
+    ? ` <span class="tree-attr">=<span class="tree-attr-val">"${escapeHtml(node.attributes.content)}"</span></span>`
     : '';
 
-  let html = `<div class="tree-node">`;
-  html += `<div class="tree-row" onclick="selectNode(this, '${nodeData}')">`;
-  html += `<span class="tree-toggle" onclick="event.stopPropagation();toggleNode(this.parentElement)">${toggle}</span>`;
-  html += `<span class="tree-icon">${icon}</span>`;
-  html += `<span class="tree-type">${node.type}</span>`;
+  let html = '<div class="tree-node">';
+  html += `<div class="tree-row" data-node="${nodeData}">`;
+  html += `<span class="tree-toggle">${escapeHtml(toggle)}</span>`;
+  html += `<span class="tree-icon">${escapeHtml(icon)}</span>`;
+  html += `<span class="tree-type">${escapeHtml(node.type)}</span>`;
   html += inlineAttr;
-  html += `</div>`;
+  html += '</div>';
 
   if (hasChildren) {
-    html += `<div class="tree-children">`;
+    html += '<div class="tree-children">';
     for (const child of node.children) {
-      html += renderTreeHtml(child, depth + 1);
+      html += renderTreeHtml(child);
     }
-    html += `</div>`;
+    html += '</div>';
   }
 
-  html += `</div>`;
+  html += '</div>';
   return html;
 }
 
 function getNodeIcon(type: string): string {
   const icons: Record<string, string> = {
-    Column: '⬜', Row: '⬜', Stack: '⬜', Flex: '⬜', Grid: '⬜',
-    Text: '📝', Span: '📝', Button: '🔘', Image: '🖼',
-    TextInput: '📋', TextArea: '📋',
-    List: '📋', ListItem: '📄', Scroll: '📜',
-    Tabs: '📑', TabContent: '📄', Navigation: '🧭',
-    Swiper: '🔄', Refresh: '🔄',
-    Root: '🌳', Window: '🪟',
+    Column: 'Column',
+    Row: 'Row',
+    Stack: 'Stack',
+    Flex: 'Flex',
+    Grid: 'Grid',
+    Text: 'Text',
+    Span: 'Text',
+    Button: 'Button',
+    Image: 'Image',
+    TextInput: 'Input',
+    TextArea: 'Input',
+    List: 'List',
+    ListItem: 'Item',
+    Scroll: 'Scroll',
+    Tabs: 'Tabs',
+    TabContent: 'Tab',
+    Navigation: 'Nav',
+    Swiper: 'Swap',
+    Refresh: 'Refresh',
+    Root: 'Root',
+    Window: 'Window',
   };
-  return icons[type] ?? '◻️';
+  return icons[type] ?? 'Node';
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function isStringRecord(value: unknown): value is Record<string, string> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
+  }
+
+  return Object.values(value).every((entry) => typeof entry === 'string');
+}
+
+function isPartialNode(value: unknown): value is Partial<UINode> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
+  }
+
+  const node = value as Partial<UINode>;
+  return node.type === undefined || typeof node.type === 'string';
+}
+
+function isInspectorMessage(
+  msg: unknown,
+): msg is
+  | { command: 'refresh' }
+  | { command: 'toggleLive' }
+  | { command: 'selectNode'; nodeId: string; nodeType: string; nodeAttrs: Record<string, string> }
+  | { command: 'locateSource'; node: Partial<UINode> } {
+  if (!msg || typeof msg !== 'object') {
+    return false;
+  }
+
+  const command = (msg as { command?: unknown }).command;
+  if (command === 'refresh' || command === 'toggleLive') {
+    return true;
+  }
+
+  if (command === 'selectNode') {
+    return typeof (msg as { nodeId?: unknown }).nodeId === 'string'
+      && typeof (msg as { nodeType?: unknown }).nodeType === 'string'
+      && isStringRecord((msg as { nodeAttrs?: unknown }).nodeAttrs);
+  }
+
+  if (command === 'locateSource') {
+    return isPartialNode((msg as { node?: unknown }).node);
+  }
+
+  return false;
 }

@@ -61,17 +61,16 @@ suite('E2E: V1/V2 Mix & Advanced Diagnostics', () => {
     );
   }).timeout(10000);
 
-  test('Detects arkts-deprecated-router for router.pushUrl', async () => {
+  test('Keeps optional upgrade diagnostics quiet for router.pushUrl', async () => {
     const fileUri = fixtureUri('entry/src/main/ets/pages/Index.ets');
     const doc = await vscode.workspace.openTextDocument(fileUri);
     await vscode.window.showTextDocument(doc);
 
     const diags = await waitForDiagnostics(doc.uri, d =>
-      d.some(x => x.code === 'arkts-deprecated-router')
+      d.some(x => x.code === 'arkts-no-any')
     );
     const routerDiags = diags.filter(d => d.code === 'arkts-deprecated-router');
-    // We expect at least 2: import statement + router.pushUrl call
-    assert.ok(routerDiags.length >= 2, `Expected >= 2 router deprecation warnings, got ${routerDiags.length}`);
+    assert.strictEqual(routerDiags.length, 0, "Optional upgrades must not appear while editing");
   }).timeout(10000);
 
   test('All 16 DIAG_CODES are reachable (coverage summary)', async () => {

@@ -227,6 +227,9 @@ export function createDeviceStatusBar(context: vscode.ExtensionContext): vscode.
   const disposable = vscode.Disposable.from(
     deviceStatusBarItem,
     configWatcher,
+    vscode.workspace.onDidGrantWorkspaceTrust(() => {
+      requestDeviceStatusBarRefresh();
+    }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => {
       requestDeviceStatusBarRefresh();
     }),
@@ -319,6 +322,11 @@ async function updateDeviceStatusBar(): Promise<void> {
 }
 
 function requestDeviceStatusBarRefresh(): void {
+  if (!vscode.workspace.isTrusted) {
+    applyRestrictedWorkspaceStatusBarState();
+    return;
+  }
+
   deviceStatusBarRequestVersion += 1;
   if (deviceStatusBarRefreshPromise) {
     return;
@@ -333,6 +341,11 @@ function requestDeviceStatusBarRefresh(): void {
 }
 
 async function flushDeviceStatusBarRefresh(): Promise<void> {
+  if (!vscode.workspace.isTrusted) {
+    applyRestrictedWorkspaceStatusBarState();
+    return;
+  }
+
   while (deviceStatusBarAppliedVersion !== deviceStatusBarRequestVersion) {
     const version = deviceStatusBarRequestVersion;
     const state = await getConnectedDeviceState();
@@ -381,6 +394,18 @@ async function applyDeviceStatusBarState(state: DeviceDiscoveryState): Promise<v
   deviceStatusBarItem.text = status.text;
   deviceStatusBarItem.tooltip = status.tooltip;
   deviceStatusBarItem.command = status.command;
+  deviceStatusBarItem.show();
+}
+
+function applyRestrictedWorkspaceStatusBarState(): void {
+  if (!deviceStatusBarItem) {
+    return;
+  }
+
+  activeDeviceId = undefined;
+  deviceStatusBarItem.text = '$(shield) Restricted Mode';
+  deviceStatusBarItem.tooltip = 'Trust this workspace to access HarmonyOS devices and refresh device state.';
+  deviceStatusBarItem.command = 'workbench.trust.manage';
   deviceStatusBarItem.show();
 }
 

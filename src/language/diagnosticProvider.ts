@@ -246,7 +246,6 @@ export function analyzeText(text: string, projectApiLevel?: number, context: Ana
   diags.push(...checkCustomThemeShells(text));
   diags.push(...checkWithThemeDarkResources(text, context));
   diags.push(...checkPerformanceAntiPatterns(lines, text, buildBlocks));
-  diags.push(...checkDeprecatedRouter(lines));
   diags.push(...checkSandboxAntiPatterns(lines));
   if (projectApiLevel) {
     diags.push(...checkApiLevelUsage(lines, text, projectApiLevel));
@@ -616,55 +615,6 @@ function checkApiLevelUsage(lines: string[], text: string, apiLevel: number): Ra
 // ---------------------------------------------------------------------------
 // Rule 5: Deprecated router module — suggest Navigation + NavPathStack
 // ---------------------------------------------------------------------------
-
-const DEPRECATED_ROUTER_IMPORT = /import\s+(?:\w+|\{[^}]+\})\s+from\s+['"]@ohos\.router['"]/;
-const DEPRECATED_ROUTER_CALL = /\brouter\.(pushUrl|replaceUrl|pushNamedRoute|replaceNamedRoute|back|clear|getLength|getParams|getState|showAlertBeforeBackPage|hideAlertBeforeBackPage)\s*\(/;
-
-function checkDeprecatedRouter(lines: string[]): RawDiagnostic[] {
-  const diags: RawDiagnostic[] = [];
-  let inBlockComment = false;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const trimmed = line.trim();
-
-    if (inBlockComment) {
-      if (trimmed.includes('*/')) inBlockComment = false;
-      continue;
-    }
-    if (trimmed.startsWith('/*')) {
-      if (!trimmed.includes('*/')) inBlockComment = true;
-      continue;
-    }
-    if (trimmed.startsWith('//') || trimmed.startsWith('*')) continue;
-
-    const importMatch = line.match(DEPRECATED_ROUTER_IMPORT);
-    if (importMatch && importMatch.index !== undefined) {
-      diags.push({
-        line: i,
-        colStart: importMatch.index,
-        colEnd: importMatch.index + importMatch[0].length,
-        message: '@ohos.router 已被官方标记为不推荐使用。建议迁移到 Navigation + NavPathStack 路由方案，性能更好且支持生命周期管理。',
-        severity: vscode.DiagnosticSeverity.Information,
-        code: DIAG_CODES.DEPRECATED_ROUTER,
-      });
-    }
-
-    const callMatch = line.match(DEPRECATED_ROUTER_CALL);
-    if (callMatch && callMatch.index !== undefined) {
-      diags.push({
-        line: i,
-        colStart: callMatch.index,
-        colEnd: callMatch.index + callMatch[0].length - 1,
-        message: `router.${callMatch[1]}() 已不推荐。建议使用 NavPathStack.pushPath() / replacePath() 替代，配合 Navigation 组件实现页面路由。`,
-        severity: vscode.DiagnosticSeverity.Information,
-        code: DIAG_CODES.DEPRECATED_ROUTER,
-      });
-    }
-  }
-
-  return diags;
-}
 
 // ---------------------------------------------------------------------------
 // Rule 6: Sandbox file system anti-patterns

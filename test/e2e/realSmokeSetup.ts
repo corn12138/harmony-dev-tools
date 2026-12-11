@@ -79,7 +79,7 @@ export interface HvigorBootstrapEnsureResult {
 
 export interface RealSmokeSdkProbeStatus {
   ok: boolean;
-  kind: 'ready' | 'sdkLicenseNotAccepted' | 'sdkHomeMissing' | 'sdkPathNotWritable' | 'sdkComponentMissing' | 'deviceTypeNotSupported' | 'unknown';
+  kind: 'ready' | 'sdkLicenseNotAccepted' | 'sdkHomeMissing' | 'sdkPathNotWritable' | 'sdkComponentMissing' | 'deviceTypeNotSupported' | 'toolExecutionFailed' | 'dependencyInstallFailed' | 'unknown';
   command: string;
   output: string;
 }
@@ -420,7 +420,8 @@ export async function probeRealSmokeSdkReady(
   const output = summarizeProbeOutput(result);
   const summary = extractHvigorFailureSummary(output);
 
-  if (!summary && (result.exitCode === 0 || result.exitCode === null || result.exitCode === undefined)) {
+  // A timeout or spawn failure has no exit code; only a clean zero exit proves readiness.
+  if (!summary && result.exitCode === 0 && !result.errorMessage) {
     return {
       ok: true,
       kind: 'ready',
@@ -431,7 +432,9 @@ export async function probeRealSmokeSdkReady(
 
   return {
     ok: false,
-    kind: summary?.kind === 'sdkLicenseNotAccepted'
+    kind: /pnpm install execute failed/i.test(output) ? 'dependencyInstallFailed'
+      : result.errorMessage || result.exitCode === null ? 'toolExecutionFailed'
+      : summary?.kind === 'sdkLicenseNotAccepted'
       ? 'sdkLicenseNotAccepted'
       : summary?.kind === 'sdkHomeMissing'
         ? 'sdkHomeMissing'
@@ -602,9 +605,11 @@ function buildRealSmokeSdkSelectionError(
     ?? failures.find(({ probe }) => probe.kind === 'sdkHomeMissing')
     ?? failures.find(({ probe }) => probe.kind === 'sdkPathNotWritable')
     ?? failures.find(({ probe }) => probe.kind === 'sdkComponentMissing')
+    ?? failures.find(({ probe }) => probe.kind === 'dependencyInstallFailed' || probe.kind === 'toolExecutionFailed')
     ?? failures.find(({ probe }) => probe.kind === 'deviceTypeNotSupported')
     ?? failures[0];
-  const layoutHints = mostActionable ? describeRealSmokeSdkLayout(mostActionable.sdkHome) : [];
+  if (!mostActionable) return new Error('No SDK candidates were found. Configure a HarmonyOS SDK before running real smoke.');
+  const layoutHints = mostActionable.probe.kind === 'sdkComponentMissing' ? describeRealSmokeSdkLayout(mostActionable.sdkHome) : [];
 
   return new Error(
     [
@@ -623,6 +628,8 @@ function buildRealSmokeSdkSelectionError(
 }
 
 function buildRealSmokeSdkRecoverySteps(status: RealSmokeSdkProbeStatus): string[] {
+  if (status.kind === 'dependencyInstallFailed') return ['Hvigor dependency installation failed. Check the package manager output and registry connectivity before changing the SDK.'];
+  if (status.kind === 'toolExecutionFailed') return ['The tool did not complete successfully. Check the executable and timeout before retrying; SDK readiness remains unverified.'];
   if (
     status.kind === 'sdkLicenseNotAccepted'
     || status.kind === 'sdkHomeMissing'

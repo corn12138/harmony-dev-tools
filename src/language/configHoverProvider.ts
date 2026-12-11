@@ -10,9 +10,10 @@ import * as vscode from 'vscode';
 
 const CONFIG_KEY_DOCS: Record<string, Record<string, string>> = {
   'build-profile': {
-    targetSdkVersion: '目标 SDK 版本。新版 HarmonyOS 5.x/6.x 工程通常使用字符串版本号，例如 `6.0.0(20)` 或 `6.0.2(22)`。\n\nTarget SDK version. Modern HarmonyOS projects usually use release strings such as `6.0.0(20)` or `6.0.2(22)`.',
-    compileSdkVersion: '旧版编译 SDK 版本号（如 12、13、14）。为兼容历史工程保留，新工程更常见的是 `targetSdkVersion`。\n\nLegacy compile SDK version number. Retained for older projects; newer projects more commonly use `targetSdkVersion`.',
-    compatibleSdkVersion: '最低兼容 SDK 版本。可以是数字（如 14）或新版字符串（如 `5.0.5(17)`）。\n\nMinimum compatible SDK version. Can be a plain number or a release string such as `5.0.5(17)`.',
+    targetSdkVersion: '目标 SDK 版本，用于隔离 API 行为变更，应满足 `compatibleSdkVersion <= targetSdkVersion <= compileSdkVersion`；未配置时默认跟随编译 SDK。版本示例：`6.0.0(20)`、`26.0.0`。\n\nTarget SDK for API behavior compatibility. Must be between the minimum compatible SDK and the compile SDK; defaults to the compile SDK when omitted. Examples: `6.0.0(20)`, `26.0.0`.',
+    compileSdkVersion: '编译应用所用的 SDK 版本，例如 `6.0.0(20)` 或 `26.0.0`；历史工程也可能使用数字 API 版本。HarmonyOS 工程可省略，编译时默认使用 DevEco Studio 内置 SDK。\n\nSDK used to compile the application, for example `6.0.0(20)` or `26.0.0`; older projects may use numeric API versions. HarmonyOS projects may omit this field to use the SDK bundled with DevEco Studio.',
+    compatibleSdkVersion: '最低兼容 SDK 版本，应用不能安装在低于该版本的设备上。新增 API 是否需要兼容处理应与此版本比较。版本示例：`5.0.5(17)`、`26.0.0`；历史工程也可能使用数字 API 版本。\n\nMinimum SDK required to install and run the application. Compare newly introduced APIs against this version to assess compatibility. Examples: `5.0.5(17)`, `26.0.0`; older projects may use numeric API versions.',
+    apiCompatibilityCheck: 'DevEco Studio 26.0.0 新增的 ArkTS API 兼容性检查级别，位于 `buildOption.strictMode`。调用 API 的起始版本高于 `compatibleSdkVersion` 时，`warn`（默认）产生构建警告，`error` 产生构建错误。\n\nArkTS API compatibility check level introduced in DevEco Studio 26.0.0, under `buildOption.strictMode`. APIs introduced after `compatibleSdkVersion` produce build warnings with `warn` (default), or build errors with `error`.',
     products: '产品维度配置数组。每个 product 定义一个构建变体（如 default）。\n\nProduct flavor configurations array.',
     modules: '模块列表，每个模块引用 entry/feature/har 目录。\n\nModule list referencing entry/feature/har directories.',
     signingConfigs: '签名配置，包含 keystore 路径、密码等。发布前必须配置。\n\nSigning configurations for release builds.',

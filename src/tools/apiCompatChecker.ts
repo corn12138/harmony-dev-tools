@@ -1,13 +1,16 @@
 import * as vscode from 'vscode';
-import { DEPRECATED_APIS } from '../utils/constants';
+import JSON5 from 'json5';
 import { getPreferredWorkspaceFolder } from '../utils/workspace';
 import {
+  compareHarmonyApiVersions,
   detectHarmonySdkFromBuildProfile,
   getHarmonyReleaseByApi,
-  LATEST_HARMONY_RELEASE,
+  parseProjectSdk,
   type DetectedHarmonySdk,
+  type ProjectSdkSelection,
 } from '../utils/harmonySdk';
-import { getDecorators, getComponents, type DecoratorMeta, type ComponentMeta } from '../utils/metadata';
+import { INDEX_EXCLUDE_GLOB } from '../utils/indexing';
+import { getDecorators, getComponents } from '../utils/metadata';
 import { findOnWillApplyThemeUsages, findWithThemeUsages, hasComponentV2Decorator } from '../language/withThemeDiagnostics';
 
 export interface CompatIssue {
@@ -25,35 +28,99 @@ export async function checkApiCompatibility(): Promise<void> {
   }
 
   const issues: CompatIssue[] = [];
-  const targetSdk = await detectApiTarget(folder.uri);
-  const apiVersion = targetSdk?.apiLevel ?? null;
+  const selection = await selectProjectSdk(folder.uri);
+  if (!selection) return;
+  for (const message of selection.errors) {
+    issues.push({ severity: 'warning', message: `${message} Version-dependent checks were skipped.`, file: 'build-profile.json5' });
+  }
+  const valid = selection.errors.length === 0;
+  if (valid) checkSdkOrder(selection, issues);
+  const { compileSdkVersion: compile, targetSdkVersion: target, compatibleSdkVersion: minimum } = selection.versions;
+  if (valid && !minimum) {
+    issues.push({ severity: 'info', message: 'compatibleSdkVersion is not configured. Minimum-runtime API checks were skipped; targetSdkVersion does not establish runtime support.', file: 'build-profile.json5' });
+  }
+  if (valid && !compile) {
+    issues.push({ severity: 'info', message: 'compileSdkVersion is not configured. The SDK supplied by the installed build toolchain was not inspected; compile-time API checks were skipped.', file: 'build-profile.json5' });
+  }
 
-  const hvigorIssues = await checkHvigorConfig(folder.uri, apiVersion);
+  const hvigorIssues = await checkHvigorConfig(folder.uri, valid ? (compile ?? target ?? minimum)?.apiLevel ?? null : null);
   issues.push(...hvigorIssues);
 
   const etsFiles = await vscode.workspace.findFiles(
     new vscode.RelativePattern(folder, '**/*.ets'),
-    '**/node_modules/**',
+    INDEX_EXCLUDE_GLOB,
     100,
   );
   for (const file of etsFiles) {
-    const content = await vscode.workspace.fs.readFile(file);
-    const text = Buffer.from(content).toString('utf8');
     const relativePath = vscode.workspace.asRelativePath(file);
+    let text: string;
+    try {
+      text = await readCurrentText(file);
+    } catch {
+      issues.push({ severity: 'warning', message: 'Unable to read this file; its API checks were skipped.', file: relativePath });
+      continue;
+    }
     const lines = text.split('\n');
 
-    if (apiVersion) {
-      checkDecoratorsCompat(lines, relativePath, apiVersion, issues);
-      checkComponentsCompat(lines, relativePath, apiVersion, issues);
-      checkWithThemeV2Compat(text, relativePath, apiVersion, issues);
-      checkOnWillApplyThemeV2Compat(text, relativePath, apiVersion, issues);
+    if (valid) {
+      // targetSdkVersion selects platform behavior, not the oldest supported runtime.
+      // Runtime warnings remain advisory because source-level version guards are not evaluated.
+      for (const sdk of [compile, minimum]) {
+        if (!sdk?.apiLevel) continue;
+        const findings: CompatIssue[] = [];
+        checkDecoratorsCompat(lines, relativePath, sdk.apiLevel, findings);
+        checkComponentsCompat(lines, relativePath, sdk.apiLevel, findings);
+        checkWithThemeV2Compat(text, relativePath, sdk.apiLevel, findings);
+        checkOnWillApplyThemeV2Compat(text, relativePath, sdk.apiLevel, findings);
+        for (const finding of findings) {
+          finding.message = finding.message.replace(`当前项目目标为 API ${sdk.apiLevel}`, `${sdk.field} = ${sdk.rawValue}`);
+          finding.severity = sdk === compile ? 'error' : 'warning';
+          if (sdk === minimum) finding.message += ' 请核实低版本运行时的可用性判断或回退逻辑；静态扫描未验证这些保护。';
+          issues.push(finding);
+        }
+      }
     }
 
     checkV1V2Mixing(text, relativePath, issues);
-    checkDeprecated(lines, relativePath, apiVersion, issues);
   }
 
-  showResults(issues, targetSdk);
+  showResults(issues, selection);
+}
+
+async function readCurrentText(uri: vscode.Uri): Promise<string> {
+  const open = vscode.workspace.textDocuments.find(document => document.uri.toString() === uri.toString());
+  return open?.getText() ?? Buffer.from(await vscode.workspace.fs.readFile(uri)).toString('utf8');
+}
+
+async function selectProjectSdk(rootUri: vscode.Uri): Promise<ProjectSdkSelection | undefined> {
+  try {
+    const text = await readCurrentText(vscode.Uri.joinPath(rootUri, 'build-profile.json5'));
+    const initial = parseProjectSdk(text);
+    let parsed;
+    try { parsed = JSON5.parse(text); } catch { return initial; }
+    const products = (parsed?.app !== undefined ? parsed.app : parsed)?.products;
+    if (!Array.isArray(products) || products.length <= 1) return initial;
+    const names = products.map(product => product?.name);
+    if (!names.every(name => typeof name === 'string' && name.length > 0) || new Set(names).size !== names.length) {
+      return { versions: {}, errors: ['Each product must have a unique, non-empty name before SDK compatibility can be checked.'] };
+    }
+    const product = await vscode.window.showQuickPick(names as string[], { placeHolder: 'Select the product to check API compatibility' });
+    return product === undefined ? undefined : parseProjectSdk(text, product);
+  } catch {
+    return { versions: {}, errors: ['Unable to read build-profile.json5.'] };
+  }
+}
+
+function checkSdkOrder(selection: ProjectSdkSelection, issues: CompatIssue[]): void {
+  const versions = ['compatibleSdkVersion', 'targetSdkVersion', 'compileSdkVersion'] as const;
+  const configured = versions.map(field => selection.versions[field]).filter(sdk => sdk?.version !== null && sdk !== undefined);
+  for (let index = 1; index < configured.length; index++) {
+    const lower = configured[index - 1]!;
+    const upper = configured[index]!;
+    if (compareHarmonyApiVersions(lower.version!, upper.version!) > 0) {
+      issues.push({ severity: 'error', file: 'build-profile.json5', message: `${lower.field} (${lower.rawValue}) must not exceed ${upper.field} (${upper.rawValue}).` });
+    }
+  }
 }
 
 function checkDecoratorsCompat(
@@ -65,7 +132,7 @@ function checkDecoratorsCompat(
   for (const dec of getDecorators()) {
     if (dec.minApi <= apiVersion) continue;
     for (let i = 0; i < lines.length; i++) {
-      if (lines[i].includes(dec.name)) {
+      if (new RegExp(`${dec.name}(?![\\w$])`).test(lines[i])) {
         const migration = dec.migration
           ? ` 迁移建议: 使用 ${dec.migration.to} 替代。`
           : '';
@@ -149,8 +216,8 @@ function checkOnWillApplyThemeV2Compat(
 function checkV1V2Mixing(text: string, filePath: string, issues: CompatIssue[]): void {
   const v1Decorators = getDecorators().filter(d => d.stateModel === 'v1');
   const v2Decorators = getDecorators().filter(d => d.stateModel === 'v2');
-  const hasV1 = v1Decorators.some(d => text.includes(d.name));
-  const hasV2 = v2Decorators.some(d => text.includes(d.name));
+  const hasV1 = v1Decorators.some(d => new RegExp(`${d.name}(?![\\w$])`).test(text));
+  const hasV2 = v2Decorators.some(d => new RegExp(`${d.name}(?![\\w$])`).test(text));
   if (hasV1 && hasV2) {
     issues.push({
       message: '同一文件中混用了 V1 和 V2 装饰器，建议统一迁移到 V2。运行 "HarmonyOS: Migrate V1 → V2 Decorators" 一键迁移。',
@@ -160,38 +227,19 @@ function checkV1V2Mixing(text: string, filePath: string, issues: CompatIssue[]):
   }
 }
 
-function checkDeprecated(
-  lines: string[],
-  filePath: string,
-  apiVersion: number | null,
-  issues: CompatIssue[],
-): void {
-  for (const dep of DEPRECATED_APIS) {
-    const lineIdx = lines.findIndex(l => l.includes(dep.name));
-    if (lineIdx >= 0) {
-      issues.push({
-        message: `"${dep.name}" 自 API ${dep.sinceApi} 起已废弃，请使用 "${dep.replacement}" 替代。`,
-        severity: apiVersion && apiVersion >= dep.sinceApi + 2 ? 'warning' : 'info',
-        file: filePath,
-        line: lineIdx + 1,
-      });
-    }
-  }
-}
-
-function showResults(issues: CompatIssue[], targetSdk: DetectedHarmonySdk | null): void {
-  const apiVersion = targetSdk?.apiLevel ?? null;
-
+function showResults(issues: CompatIssue[], selection: ProjectSdkSelection): void {
+  const sdkSummary = Object.values(selection.versions).map(sdk => formatTargetSdkSummary(sdk)).join('; ') || 'unknown SDK versions';
   if (issues.length === 0) {
-    const apiStr = formatTargetSdkSummary(targetSdk);
-    vscode.window.showInformationMessage(`No compatibility issues found. Project targets ${apiStr}.`);
+    vscode.window.showInformationMessage(`No known-rule compatibility issues found in scanned files (maximum 100). ${sdkSummary}. This does not verify all SDK APIs or runtime guards.`);
     return;
   }
 
   const channel = vscode.window.createOutputChannel('HarmonyOS Compatibility');
   channel.clear();
   channel.appendLine(`=== HarmonyOS API Compatibility Check ===`);
-  channel.appendLine(`Target SDK: ${formatTargetSdkSummary(targetSdk)}`);
+  channel.appendLine(`Product: ${selection.productName ?? '(root configuration)'}`);
+  channel.appendLine(`SDK versions: ${sdkSummary}`);
+  channel.appendLine('Scope: known metadata rules, maximum 100 source files; runtime guards and full SDK API coverage are not verified.');
   channel.appendLine(`Issues found: ${issues.length}`);
   channel.appendLine('');
 
@@ -226,50 +274,11 @@ function showResults(issues: CompatIssue[], targetSdk: DetectedHarmonySdk | null
     channel.appendLine('');
   }
 
-  if (apiVersion) {
-    const nextApis = buildUpgradeSuggestions(apiVersion);
-    if (nextApis.length) {
-      channel.appendLine(`--- UPGRADE SUGGESTIONS ---`);
-      for (const tip of nextApis) {
-        channel.appendLine(`  [TIP] ${tip}`);
-      }
-      channel.appendLine('');
-    }
-  }
-
   channel.show();
 
   vscode.window.showWarningMessage(
     `Found ${errors.length} error(s), ${warnings.length} warning(s), ${infos.length} info(s). See Output panel.`
   );
-}
-
-function buildUpgradeSuggestions(apiVersion: number): string[] {
-  const tips: string[] = [];
-  const decorators = getDecorators();
-  const components = getComponents();
-
-  const nextLevels = [...new Set([
-    ...decorators.map(d => d.minApi),
-    ...components.map(c => c.minApi),
-  ])].filter(v => v > apiVersion).sort((a, b) => a - b);
-
-  for (const level of nextLevels) {
-    const newDecs = decorators.filter(d => d.minApi === level).map(d => d.name);
-    const newComps = components.filter(c => c.minApi === level).map(c => c.name);
-    const parts: string[] = [];
-    if (newDecs.length) parts.push(`装饰器: ${newDecs.join(', ')}`);
-    if (newComps.length) parts.push(`组件: ${newComps.slice(0, 5).join(', ')}${newComps.length > 5 ? ` +${newComps.length - 5}` : ''}`);
-    if (parts.length) {
-      tips.push(`升级到 API ${level} 可获得: ${parts.join(' | ')}`);
-    }
-  }
-
-  if (apiVersion < LATEST_HARMONY_RELEASE.apiLevel) {
-    tips.push(`官方最新公开版本: ${LATEST_HARMONY_RELEASE.label} (${LATEST_HARMONY_RELEASE.sdkVersion})。`);
-  }
-
-  return tips;
 }
 
 export async function detectApiVersion(rootUri: vscode.Uri): Promise<number | null> {

@@ -77,6 +77,13 @@ describe('fileTracker', () => {
       expect(classifyHarmonyFile(root, `${root}/README.md`)).toBeUndefined();
       expect(classifyHarmonyFile(root, '/other/build-profile.json5')).toBeUndefined();
     });
+
+    it('ignores generated and dependency trees that resemble module sources', () => {
+      for (const directory of ['build', '.hvigor', 'oh_modules', 'node_modules', '.git']) {
+        expect(classifyHarmonyFile(root, `${root}/${directory}/src/main/ets/Generated.ets`)).toBeUndefined();
+        expect(classifyHarmonyFile(root, `${root}/entry/src/main/resources/${directory}/string.json`)).toBeUndefined();
+      }
+    });
   });
 
   describe('summarizeTrackedFiles', () => {
