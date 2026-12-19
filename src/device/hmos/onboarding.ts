@@ -6,7 +6,8 @@ import { listHdcTargets } from '../../utils/hdc';
 import { readBundleName } from '../../utils/projectMetadata';
 import { getPreferredWorkspaceFolder } from '../../utils/workspace';
 import { CONFIG_FILES } from '../../utils/constants';
-import { HmMcpClient, resolveHmMcpPath } from './mcpClient';
+import { HmMcpClient, resolveHmMcpPath, type HmToolResult } from './mcpClient';
+import { prepareAgentArgs } from './agentTools';
 import {
   HUAWEI_DOWNLOAD_URL, assessReadiness, buildSetupSummary, decideOnConnect, hmosPackageFor, isNetworkTarget, newlyConnected,
   type HmosPackage, type Readiness, type ReadinessStep,
@@ -19,6 +20,7 @@ const RECHECK = '已连接，重新检测';
 const DEPLOY = '部署到真机';
 const OPEN_CHECKLIST = '逐项查看';
 const INSTALL_TERMINAL = 'HarmonyOS-use 安装';
+const SHOW_LOG_COMMAND = 'harmony.showRealDeviceLog';
 
 /**
  * Owns the path from "nothing installed" to "app running on the phone that was just plugged in":
@@ -36,11 +38,15 @@ export class RealDeviceOnboarding implements vscode.Disposable {
   private readonly answered = new Set<string>();
   private watcher?: ReturnType<typeof setInterval>;
   private polling = false;
+  private agentCalls = 0;
+  private agentStatus?: vscode.StatusBarItem;
 
   constructor(private readonly context: vscode.ExtensionContext) {
     this.disposables.push(
       this.output,
       this.problems,
+      // Internal only (not in package.json): the status bar item needs a command id to open this channel.
+      vscode.commands.registerCommand(SHOW_LOG_COMMAND, () => this.output.show()),
       vscode.window.onDidCloseTerminal((terminal) => {
         if (terminal.name === INSTALL_TERMINAL) void this.afterInstall(terminal.exitStatus?.code);
       }),
@@ -267,7 +273,7 @@ export class RealDeviceOnboarding implements vscode.Disposable {
           const cancel = token.onCancellationRequested(() => this.resetClient());
           try {
             const result = await client.callTool('hm_dev_deploy', { project: root.fsPath, bundle });
-            this.report(root.fsPath, bundle, result.text, result.structured, result.isError);
+            this.report(root.fsPath, bundle, result.text, result.structured, result.isError, true);
           } catch (error) {
             if (token.isCancellationRequested) {
               this.output.appendLine('部署已取消。');
@@ -286,7 +292,53 @@ export class RealDeviceOnboarding implements vscode.Disposable {
     }
   }
 
-  private report(root: string, bundle: string, text: string, structured: unknown, isError: boolean): void {
+  /**
+   * Runs a Copilot tool call on the extension's own hm-mcp client, so the agent shares the person's
+   * device lease and queue, and an agent deploy still lands its build errors and crash in Problems.
+   */
+  async callForAgent(tool: string, input: Record<string, unknown>, token: vscode.CancellationToken): Promise<HmToolResult> {
+    const root = this.projectRoot();
+    const prepared = prepareAgentArgs(tool, input, {
+      projectRoot: root?.fsPath,
+      bundle: root ? await readBundleName(root) : undefined,
+    });
+    if (!prepared.ok) throw new Error(prepared.error);
+    const client = this.getClient(this.clientTarget);
+    if (!client) throw new Error('未找到 hm-mcp。请让用户运行命令「HarmonyOS: 准备真机调试」安装 HarmonyOS-use。');
+
+    this.output.appendLine(`[Copilot] ${tool} ${JSON.stringify(prepared.args)}`);
+    this.setAgentBusy(+1);
+    const cancel = token.onCancellationRequested(() => this.resetClient());
+    try {
+      const result = await client.callTool(tool, prepared.args);
+      if (tool === 'hm_dev_deploy') {
+        this.problems.clear();
+        // The agent reads the result itself; popups would only interrupt the person watching.
+        this.report(String(prepared.args.project), String(prepared.args.bundle), result.text, result.structured, result.isError, false);
+      } else if (result.isError) {
+        this.output.appendLine(result.text);
+      }
+      return result;
+    } finally {
+      cancel.dispose();
+      this.setAgentBusy(-1);
+    }
+  }
+
+  private setAgentBusy(delta: number): void {
+    this.agentCalls += delta;
+    if (!this.agentStatus) {
+      this.agentStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
+      this.agentStatus.text = '$(device-mobile) Copilot 正在操作真机';
+      this.agentStatus.tooltip = '点击查看 Copilot 对真机的每一步操作';
+      this.agentStatus.command = SHOW_LOG_COMMAND;
+      this.disposables.push(this.agentStatus);
+    }
+    if (this.agentCalls > 0) this.agentStatus.show();
+    else this.agentStatus.hide();
+  }
+
+  private report(root: string, bundle: string, text: string, structured: unknown, isError: boolean, notify: boolean): void {
     this.output.appendLine(`\n=== ${new Date().toLocaleTimeString()} 部署 ${bundle} ===`);
     this.output.appendLine(text);
     const shape = (structured ?? {}) as DeployReportShape;
@@ -297,6 +349,7 @@ export class RealDeviceOnboarding implements vscode.Disposable {
     const latest = shape.logs?.fault_files?.[0];
     if (latest && latest !== previousFaultFile) void this.context.workspaceState.update(faultKey, latest);
     this.publishProblems(problems);
+    if (!notify) return;
 
     const headline = text.split('\n')[0] || (isError ? '部署失败' : '已在真机上启动');
     const crash = problems.find((p) => p.source === 'crash');
