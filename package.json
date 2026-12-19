@@ -2,7 +2,7 @@
   "name": "harmony-dev-tools",
   "displayName": "HarmonyOS Dev Tools",
   "description": "Build, run, debug, inspect, and validate HarmonyOS apps directly in VS Code",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "corn12138",
   "license": "MIT",
   "icon": "resources/icons/icon.png",
@@ -499,7 +499,10 @@
       "properties": {
         "harmony.analysisEngine": {
           "type": "string",
-          "enum": ["auto", "typescript"],
+          "enum": [
+            "auto",
+            "typescript"
+          ],
           "default": "typescript",
           "description": "Engine for resource analysis, project indexing and the manual upgrade advisor's router-import scan. TypeScript preserves the default behavior. Auto opts into the bundled Rust core in trusted workspaces when available, with TypeScript fallback."
         },
@@ -739,10 +742,694 @@
           "message": 5
         }
       }
+    ],
+    "languageModelTools": [
+      {
+        "name": "harmony_hm_status",
+        "toolReferenceName": "hm_status",
+        "displayName": "HarmonyOS 真机 · status",
+        "userDescription": "检测 hdc/设备/租约状态，返回修复命令",
+        "modelDescription": "检测 hdc/设备/租约状态，返回修复命令",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_capabilities",
+        "toolReferenceName": "hm_capabilities",
+        "displayName": "HarmonyOS 真机 · capabilities",
+        "userDescription": "列出全部动作类型与字段（action_schema）",
+        "modelDescription": "列出全部动作类型与字段（action_schema）",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_apps",
+        "toolReferenceName": "hm_apps",
+        "displayName": "HarmonyOS 真机 · apps",
+        "userDescription": "查找已安装的包名",
+        "modelDescription": "查找已安装的包名",
+        "inputSchema": {
+          "properties": {
+            "filter": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_app_info",
+        "toolReferenceName": "hm_app_info",
+        "displayName": "HarmonyOS 真机 · app_info",
+        "userDescription": "查询安装版本和启动入口，省略 bundle 时查询前台应用",
+        "modelDescription": "查询安装版本和启动入口，省略 bundle 时查询前台应用",
+        "inputSchema": {
+          "properties": {
+            "bundle": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_elements",
+        "toolReferenceName": "hm_elements",
+        "displayName": "HarmonyOS 真机 · elements",
+        "userDescription": "读屏",
+        "modelDescription": "读屏。AI 优先 brief=true，只返回 [ID,类型,标签]。query 筛选，since 读取相同筛选条件的变化。",
+        "inputSchema": {
+          "properties": {
+            "brief": {
+              "type": "boolean"
+            },
+            "query": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "since": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_visual",
+        "toolReferenceName": "hm_visual",
+        "displayName": "HarmonyOS 真机 · visual",
+        "userDescription": "自绘界面连续点击",
+        "modelDescription": "自绘界面连续点击。先 {} 返回 JPEG 和 frame。把同一画面中已能决定的独立目标一次提交，用预览图像素框 [左,上,右,下]。guard 选本页固定图标，targets 紧框可点击且点击后外观会变化的区域。每步只点一次，出现漂移就停。",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "frame": {
+              "type": "string"
+            },
+            "guard": {
+              "items": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            "targets": {
+              "items": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              "maxItems": 12,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_read_text",
+        "toolReferenceName": "hm_read_text",
+        "displayName": "HarmonyOS 真机 · read_text",
+        "userDescription": "自绘页本地 OCR，只返回文字、置信度和原屏像素框",
+        "modelDescription": "自绘页本地 OCR，只返回文字、置信度和原屏像素框。crop 为原屏 x,y,w,h 比例；核对输入时只框输入栏。",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "crop": {
+              "items": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            "exact": {
+              "type": "boolean"
+            },
+            "min_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "query": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "wait_ms": {
+              "maximum": 30000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_run_steps",
+        "toolReferenceName": "hm_run_steps",
+        "displayName": "HarmonyOS 真机 · run_steps",
+        "userDescription": "批量执行交互、导航、应用启停和条件等待，动作字段见 hm_capabilities",
+        "modelDescription": "批量执行交互、导航、应用启停和条件等待，动作字段见 hm_capabilities。定位三选一：snapshot+element（来自 hm_elements）、label(+element_kind)、x+y（0..1 为比例）。导航后用 wait_for 等 app 或 label，而不是固定等待。首个失败即停；retry_safe=false 时按 resume 提示续跑，绝不整批重放。字段详情见 hm_capabilities。",
+        "inputSchema": {
+          "properties": {
+            "brief": {
+              "description": "AI 优先启用，返回变更行及失败恢复信息",
+              "type": "boolean"
+            },
+            "observe": {
+              "type": "boolean"
+            },
+            "settle_ms": {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "steps": {
+              "items": {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "tap",
+                      "longpress",
+                      "type",
+                      "swipe",
+                      "scroll",
+                      "back",
+                      "recents",
+                      "stop_app",
+                      "enter",
+                      "home",
+                      "launch_app",
+                      "wait_for"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "type": "object"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "steps"
+          ],
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_screenshot",
+        "toolReferenceName": "hm_screenshot",
+        "displayName": "HarmonyOS 真机 · screenshot",
+        "userDescription": "返回 PNG 并保存到 dir（默认当前目录），save=false 仅返回图片",
+        "modelDescription": "返回 PNG 并保存到 dir（默认当前目录），save=false 仅返回图片",
+        "inputSchema": {
+          "properties": {
+            "crop": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            "dir": {
+              "type": "string"
+            },
+            "max_width": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "save": {
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_debug_logs",
+        "toolReferenceName": "hm_debug_logs",
+        "displayName": "HarmonyOS 真机 · debug_logs",
+        "userDescription": "按已核实的进程与设备端 Unix 毫秒区间聚合 hilog 错误与 faultlog 崩溃栈",
+        "modelDescription": "按已核实的进程与设备端 Unix 毫秒区间聚合 hilog 错误与 faultlog 崩溃栈",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "default": 30,
+              "maximum": 500,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "pid": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "since_ms": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "until_ms": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_diagnose",
+        "toolReferenceName": "hm_diagnose",
+        "displayName": "HarmonyOS 真机 · diagnose",
+        "userDescription": "实时按序增量诊断：start 核实实例并启动本地有界采集（最多 512 条/1 MiB），read 按 after_seq 游标非消费式读取新增证据或按 evidence_seq 补查单条，stop 结束并回收资源",
+        "modelDescription": "实时按序增量诊断：start 核实实例并启动本地有界采集（最多 512 条/1 MiB），read 按 after_seq 游标非消费式读取新增证据或按 evidence_seq 补查单条，stop 结束并回收资源。",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "after_seq": {
+              "description": "op=read 游标，只返回 seq > after_seq 的事件",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "brief": {
+              "description": "read 返回限长摘要，保留游标及证据编号",
+              "type": "boolean"
+            },
+            "diagnose": {
+              "description": "op=start 时传入诊断配置",
+              "type": "object"
+            },
+            "evidence_seq": {
+              "description": "按证据编号补查单条证据（禁止传本地路径）",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "limit": {
+              "default": 20,
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "manual_stop": {
+              "description": "start 时设为 true 可取消空闲超时。通过 stop、hm_release 或结束 MCP 连接回收。",
+              "type": "boolean"
+            },
+            "op": {
+              "enum": [
+                "start",
+                "read",
+                "stop"
+              ],
+              "type": "string"
+            },
+            "run_id": {
+              "description": "op=read/stop 时传入 start 返回的 run_id",
+              "type": "string"
+            },
+            "wait_ms": {
+              "description": "read 等待新事件的最长毫秒数",
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_dev_deploy",
+        "toolReferenceName": "hm_dev_deploy",
+        "displayName": "HarmonyOS 真机 · dev_deploy",
+        "userDescription": "一键构建→安装→启动→等首屏→聚合报错",
+        "modelDescription": "一键构建→安装→启动→等首屏→聚合报错。省略 project/bundle 时使用当前打开的 HarmonyOS 工程；构建报错和崩溃栈会同时写进 VS Code 问题面板。",
+        "inputSchema": {
+          "properties": {
+            "ability": {
+              "type": "string"
+            },
+            "bundle": {
+              "type": "string"
+            },
+            "hap": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_flow_list",
+        "toolReferenceName": "hm_flow_list",
+        "displayName": "HarmonyOS 真机 · flow_list",
+        "userDescription": "列出已保存的 flow（可按 app / category 过滤）",
+        "modelDescription": "列出已保存的 flow（可按 app / category 过滤）",
+        "inputSchema": {
+          "properties": {
+            "app": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_flow_update",
+        "toolReferenceName": "hm_flow_update",
+        "displayName": "HarmonyOS 真机 · flow_update",
+        "userDescription": "显式同步 Flow 仓库并重新索引",
+        "modelDescription": "显式同步 Flow 仓库并重新索引",
+        "inputSchema": {
+          "properties": {},
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_flow_report",
+        "toolReferenceName": "hm_flow_report",
+        "displayName": "HarmonyOS 真机 · flow_report",
+        "userDescription": "查看最近一次或指定运行的结果、失败事件，或通过 compare_to 与基线运行做只读同条件复测比对",
+        "modelDescription": "查看最近一次或指定运行的结果、失败事件，或通过 compare_to 与基线运行做只读同条件复测比对",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "brief": {
+              "description": "只返回可核验的诊断摘要",
+              "type": "boolean"
+            },
+            "compare_to": {
+              "description": "可选基线运行目录编号（只读同条件比对）",
+              "type": "string"
+            },
+            "evidence_seq": {
+              "description": "配合 run 补查单条证据",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "flow": {
+              "type": "string"
+            },
+            "run": {
+              "description": "可选运行目录编号",
+              "type": "string"
+            }
+          },
+          "required": [
+            "flow"
+          ],
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_flow_info",
+        "toolReferenceName": "hm_flow_info",
+        "displayName": "HarmonyOS 真机 · flow_info",
+        "userDescription": "离线查看 flow 的输入与步骤",
+        "modelDescription": "离线查看 flow 的输入与步骤",
+        "inputSchema": {
+          "properties": {
+            "flow": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "flow"
+          ],
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_flow_run",
+        "toolReferenceName": "hm_flow_run",
+        "displayName": "HarmonyOS 真机 · flow_run",
+        "userDescription": "运行已保存的 flow：每步单独执行与记录，首败即停不重试；失败给出 from 续跑步号与 run_dir 里的失败现场",
+        "modelDescription": "运行已保存的 flow：每步单独执行与记录，首败即停不重试；失败给出 from 续跑步号与 run_dir 里的失败现场",
+        "inputSchema": {
+          "properties": {
+            "brief": {
+              "description": "配合 diagnose 只回传精简结果及证据编号",
+              "type": "boolean"
+            },
+            "confirm": {
+              "description": "risk=side_effect 时必须为 true",
+              "type": "boolean"
+            },
+            "diagnose": {
+              "description": "可选真机诊断配置（bundle/fixture/watch/web）",
+              "type": "object"
+            },
+            "dry_run": {
+              "type": "boolean"
+            },
+            "flow": {
+              "description": "<category>/<slug> 或 JSON 文件路径",
+              "type": "string"
+            },
+            "from": {
+              "type": "integer"
+            },
+            "inputs": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "preflight": {
+              "type": "boolean"
+            },
+            "record_trail": {
+              "description": "把本次运行的步骤也录进草稿",
+              "type": "boolean"
+            },
+            "timeout_scale": {
+              "type": "number"
+            },
+            "to": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "flow"
+          ],
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_flow_draft",
+        "toolReferenceName": "hm_flow_draft",
+        "displayName": "HarmonyOS 真机 · flow_draft",
+        "userDescription": "草稿录制：reset:true 开始/清空；之后 hm_run_steps 成功的步骤被记录；不带参数调用导出为 v1 flow JSON（附复查提示）",
+        "modelDescription": "草稿录制：reset:true 开始/清空；之后 hm_run_steps 成功的步骤被记录；不带参数调用导出为 v1 flow JSON（附复查提示）",
+        "inputSchema": {
+          "properties": {
+            "keep_text": {
+              "description": "把录制时输入的原文写进 flow（默认改为 input 引用）",
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
+            },
+            "reset": {
+              "type": "boolean"
+            },
+            "stop": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      },
+      {
+        "name": "harmony_hm_flow_publish",
+        "toolReferenceName": "hm_flow_publish",
+        "displayName": "HarmonyOS 真机 · flow_publish",
+        "userDescription": "校验后把 flow 发布到仓库",
+        "modelDescription": "校验后把 flow 发布到仓库",
+        "inputSchema": {
+          "properties": {
+            "as": {
+              "description": "<category>/<slug>",
+              "type": "string"
+            },
+            "flow": {
+              "description": "flow JSON 对象或文件路径"
+            },
+            "overwrite": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "flow",
+            "as"
+          ],
+          "type": "object"
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(device-mobile)",
+        "tags": [
+          "harmonyos",
+          "device"
+        ],
+        "when": "isWorkspaceTrusted"
+      }
     ]
   },
   "scripts": {
-    "vscode:prepublish": "pnpm run build:prod",
+    "vscode:prepublish": "pnpm run build:prod && pnpm run size-check",
     "build": "esbuild src/extension.ts src/upgrade/worker.ts --bundle --outdir=dist --outbase=src --external:vscode --format=cjs --platform=node --target=es2022 --sourcemap",
     "build:prod": "pnpm build --minify --tree-shaking=true",
     "build:native": "node scripts/build-native.cjs",

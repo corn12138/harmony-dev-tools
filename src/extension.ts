@@ -358,6 +358,9 @@ function registerRealDeviceOnboarding(context: vscode.ExtensionContext, logger: 
   };
   command(COMMANDS.SETUP_REAL_DEVICE, (o) => o.showSummary());
   command(COMMANDS.DEPLOY_TO_REAL_DEVICE, (o, target?: string) => o.deploy(typeof target === 'string' ? target : undefined));
+  // Contributed tools must be registered during activation; the onboarding instance loads on first call.
+  void import('./device/hmos/copilotTools').then(({ registerCopilotTools }) => registerCopilotTools(context, get))
+    .catch((error) => logger.warn(`Copilot device tools unavailable: ${error}`));
 
   // Probing runs hdc and may spawn hm-mcp, so the automatic check waits for workspace trust.
   const start = () => void get().then((o) => o.start()).catch((error) => logger.warn(`Real-device onboarding failed: ${error}`));

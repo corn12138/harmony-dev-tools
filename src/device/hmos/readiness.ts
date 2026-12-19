@@ -1,6 +1,6 @@
 // Pure readiness logic for the "plug in a phone and debug" path; no vscode imports so it is unit-testable.
 
-export const HMOS_RELEASE_TAG = 'v0.2.0-preview.1';
+export const HMOS_RELEASE_TAG = 'v0.2.0-preview.4';
 const HMOS_RAW = `https://raw.githubusercontent.com/corn12138/HarmonyOS-use/${HMOS_RELEASE_TAG}`;
 export const HUAWEI_DOWNLOAD_URL = 'https://developer.huawei.com/consumer/cn/download/';
 
