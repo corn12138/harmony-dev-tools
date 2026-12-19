@@ -2,7 +2,7 @@
   "name": "harmony-dev-tools",
   "displayName": "HarmonyOS Dev Tools",
   "description": "Build, run, debug, inspect, and validate HarmonyOS apps directly in VS Code",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "corn12138",
   "license": "MIT",
   "icon": "resources/icons/icon.png",
@@ -1429,7 +1429,7 @@
     ]
   },
   "scripts": {
-    "vscode:prepublish": "pnpm run build:prod",
+    "vscode:prepublish": "pnpm run build:prod && pnpm run size-check",
     "build": "esbuild src/extension.ts src/upgrade/worker.ts --bundle --outdir=dist --outbase=src --external:vscode --format=cjs --platform=node --target=es2022 --sourcemap",
     "build:prod": "pnpm build --minify --tree-shaking=true",
     "build:native": "node scripts/build-native.cjs",

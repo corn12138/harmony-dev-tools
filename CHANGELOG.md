@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-18
+
+> Summary: GitHub Copilot can drive the connected HarmonyOS phone.
+> 摘要：GitHub Copilot 可以直接操作连接的鸿蒙真机。
+
+### Added
+- Copilot agent mode gets 19 HarmonyOS-use tools: deploy, read the screen, tap and type, replay saved flows, and pull hilog errors and crash stacks. Requires VS Code 1.95 or later and a trusted workspace.
+- Copilot asks before it deploys, acts on the phone, replays a flow, or publishes or syncs flows. Reads run without a prompt.
+- A status bar item shows while Copilot is operating the phone; clicking it opens the log of every call.
+- Copilot deploys fill in the open project and bundle name, and their build errors and crash stacks appear in the Problems panel like a manual deploy.
+
+### Changed
+- Copilot and the extension share one HarmonyOS-use process, so they no longer contend for the device.
+- The real-device installer now installs HarmonyOS-use `v0.2.0-preview.4`.
+- Packaging checks bundle sizes again after the production build.
+
 ## [0.9.0] - 2026-12-11
 
 > Summary: real-device debugging through HarmonyOS-use, an optional Rust analysis core, and the API upgrade advisor.
