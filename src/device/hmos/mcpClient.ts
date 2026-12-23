@@ -30,6 +30,10 @@ export class HmMcpUnavailableError extends Error {
   constructor(message: string) { super(message); this.name = 'HmMcpUnavailableError'; }
 }
 
+export class HmMcpCancelledError extends Error {
+  constructor(method: string) { super(`hm-mcp ${method} was cancelled.`); this.name = 'HmMcpCancelledError'; }
+}
+
 export interface HmMcpClientOptions {
   executable: string;
   target?: string;
@@ -85,9 +89,10 @@ export class HmMcpClient {
     return this.tools;
   }
 
-  async callTool(name: string, args: Record<string, unknown> = {}): Promise<HmToolResult> {
+  /** Aborting a waiting call only drops that call; aborting the running one restarts hm-mcp and keeps the queue. */
+  async callTool(name: string, args: Record<string, unknown> = {}, signal?: AbortSignal): Promise<HmToolResult> {
     const timeout = TOOL_TIMEOUTS_MS[name] ?? this.options.defaultTimeoutMs ?? DEFAULT_TIMEOUT_MS;
-    const raw = await this.request('tools/call', { name, arguments: args }, timeout) as {
+    const raw = await this.request('tools/call', { name, arguments: args }, timeout, signal) as {
       content?: { type: string; text?: string; data?: string; mimeType?: string }[];
       structuredContent?: unknown;
       isError?: boolean;
@@ -110,12 +115,36 @@ export class HmMcpClient {
     this.stopChild();
   }
 
-  private request(method: string, params: unknown, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<unknown> {
+  private request(method: string, params: unknown, timeoutMs = DEFAULT_TIMEOUT_MS, signal?: AbortSignal): Promise<unknown> {
     if (this.disposed) return Promise.reject(new HmMcpUnavailableError('hm-mcp client disposed.'));
+    if (signal?.aborted) return Promise.reject(new HmMcpCancelledError(method));
     return new Promise((resolve, reject) => {
-      this.queue.push({ method, params, timeoutMs, resolve, reject });
+      const call: QueuedCall = { method, params, timeoutMs, resolve, reject };
+      signal?.addEventListener('abort', () => this.cancel(call), { once: true });
+      this.queue.push(call);
       void this.pump();
     });
+  }
+
+  private cancel(call: QueuedCall): void {
+    const waiting = this.queue.indexOf(call);
+    if (waiting >= 0) {
+      this.queue.splice(waiting, 1);
+      call.reject(new HmMcpCancelledError(call.method));
+    } else if (this.inflight?.call === call) {
+      this.abandonInflight(new HmMcpCancelledError(call.method));
+    }
+  }
+
+  /** hm-mcp cannot cancel a call; closing it stops hvigor/hdc children and frees the device lease. */
+  private abandonInflight(error: Error): void {
+    const current = this.inflight;
+    if (!current) return;
+    clearTimeout(current.timer);
+    this.inflight = undefined;
+    current.call.reject(error);
+    this.stopChild();
+    void this.pump();
   }
 
   private async pump(): Promise<void> {
@@ -132,13 +161,10 @@ export class HmMcpClient {
 
   private send(call: QueuedCall): void {
     const id = this.nextId++;
-    const timer = setTimeout(() => {
-      // Without cancellation the server stays busy on this call; restart it so later calls are not stuck behind it.
-      this.inflight = undefined;
-      call.reject(new HmMcpUnavailableError(`hm-mcp ${call.method} timed out after ${call.timeoutMs} ms.`));
-      this.stopChild();
-      void this.pump();
-    }, call.timeoutMs);
+    const timer = setTimeout(
+      () => this.abandonInflight(new HmMcpUnavailableError(`hm-mcp ${call.method} timed out after ${call.timeoutMs} ms.`)),
+      call.timeoutMs,
+    );
     this.inflight = { id, call, timer };
     this.child!.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method: call.method, params: call.params })}\n`);
   }

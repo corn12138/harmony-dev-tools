@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-22
+
+> Summary: cancelling a Copilot device call no longer interrupts a running deploy.
+> 摘要：取消 Copilot 的真机操作不再中断正在进行的部署。
+
+### Fixed
+- Cancelling a Copilot device call that is still waiting no longer aborts the deploy running ahead of it; cancelling a running call no longer drops the calls queued behind it.
+
 ## [0.10.0] - 2026-12-18
 
 > Summary: GitHub Copilot can drive the connected HarmonyOS phone.
