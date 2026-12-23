@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- Cancelling a Copilot device call that is still waiting no longer aborts the deploy running ahead of it; cancelling a running call no longer drops the calls queued behind it.
+
 ## [0.10.0] - 2026-12-18
 
 > Summary: GitHub Copilot can drive the connected HarmonyOS phone.

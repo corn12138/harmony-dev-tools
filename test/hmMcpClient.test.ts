@@ -98,4 +98,38 @@ describe('HmMcpClient', () => {
     expect(seen.map((t) => t.length)).toEqual([1, 2]);
     client.dispose();
   });
+
+  it('cancelling a waiting call leaves the running one alone', async () => {
+    let finish!: () => void;
+    const server = fakeServer((m) => {
+      if (m.params?.name !== 'deploy') return ok(m.method, m.params);
+      finish = () => server.spawned[0].child.stdout.write(`${JSON.stringify({ id: m.id, result: ok(m.method, m.params) })}\n`);
+      return 'hang';
+    });
+    const client = new HmMcpClient({ executable: 'x', spawnProcess: server.spawnProcess });
+    const deploy = client.callTool('deploy');
+    const abort = new AbortController();
+    const waiting = client.callTool('hm_elements', {}, abort.signal);
+    await new Promise((r) => setTimeout(r, 5));
+    abort.abort();
+    await expect(waiting).rejects.toThrow(/cancelled/);
+    finish();
+    await expect(deploy).resolves.toMatchObject({ text: 'ran deploy' });
+    expect(server.spawned).toHaveLength(1);
+    client.dispose();
+  });
+
+  it('cancelling the running call restarts the server and serves the queue', async () => {
+    const server = fakeServer((m) => (m.params?.name === 'deploy' ? 'hang' : ok(m.method, m.params)));
+    const client = new HmMcpClient({ executable: 'x', spawnProcess: server.spawnProcess });
+    const abort = new AbortController();
+    const deploy = client.callTool('deploy', {}, abort.signal);
+    const next = client.callTool('next');
+    await new Promise((r) => setTimeout(r, 5));
+    abort.abort();
+    await expect(deploy).rejects.toThrow(/cancelled/);
+    await expect(next).resolves.toMatchObject({ text: 'ran next' });
+    expect(server.spawned).toHaveLength(2);
+    client.dispose();
+  });
 });

@@ -269,10 +269,10 @@ export class RealDeviceOnboarding implements vscode.Disposable {
         { location: vscode.ProgressLocation.Notification, title: `部署 ${bundle} 到真机`, cancellable: true },
         async (progress, token) => {
           progress.report({ message: '构建 → 安装 → 启动 → 等首屏' });
-          // hm-mcp cannot cancel a call; closing it stops hvigor/hdc children and frees the device lease.
-          const cancel = token.onCancellationRequested(() => this.resetClient());
+          const abort = new AbortController();
+          const cancel = token.onCancellationRequested(() => abort.abort());
           try {
-            const result = await client.callTool('hm_dev_deploy', { project: root.fsPath, bundle });
+            const result = await client.callTool('hm_dev_deploy', { project: root.fsPath, bundle }, abort.signal);
             this.report(root.fsPath, bundle, result.text, result.structured, result.isError, true);
           } catch (error) {
             if (token.isCancellationRequested) {
@@ -308,9 +308,11 @@ export class RealDeviceOnboarding implements vscode.Disposable {
 
     this.output.appendLine(`[Copilot] ${tool} ${JSON.stringify(prepared.args)}`);
     this.setAgentBusy(+1);
-    const cancel = token.onCancellationRequested(() => this.resetClient());
+    const abort = new AbortController();
+    if (token.isCancellationRequested) abort.abort();
+    const cancel = token.onCancellationRequested(() => abort.abort());
     try {
-      const result = await client.callTool(tool, prepared.args);
+      const result = await client.callTool(tool, prepared.args, abort.signal);
       if (tool === 'hm_dev_deploy') {
         this.problems.clear();
         // The agent reads the result itself; popups would only interrupt the person watching.
