@@ -9,6 +9,7 @@ scripts/**
 native/**
 *.ts
 dist/test/**
+dist/src/**
 tsconfig.json
 vitest.config.ts
 .eslintrc.*
